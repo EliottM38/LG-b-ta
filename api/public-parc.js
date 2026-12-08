@@ -1,8 +1,8 @@
 // ============================================================
-// API PUBLIQUE (lecture seule) du site vitrine /alliance
+// API PUBLIQUE (lecture seule) du site public
 // ------------------------------------------------------------
 // - Aucune clé ni URL dans le code : tout vient des variables Vercel
-//   (TM_API_KEY, TM_API_BASE, SUPABASE_URL, SUPABASE_SECRET_KEY)
+//   (SUPABASE_URL, SUPABASE_SECRET_KEY)
 //   et de la table app_config (liens des Google Sheets, liens publics).
 // - GET uniquement, aucun paramètre ne choisit l'URL appelée en amont.
 // - Seuls des champs filtrés (liste blanche) sont renvoyés : jamais de
@@ -17,133 +17,11 @@ const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 // IMPORTANT : même algorithme que pubCle() dans index.html (gestion)
 const cleOf = (marque, modele) => norm(marque) + '|' + norm(modele);
-const flat = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-
-function pick(obj, aliases) {
-  if (!obj || typeof obj !== 'object') return '';
-  const map = {};
-  for (const k of Object.keys(obj)) map[flat(k)] = obj[k];
-  for (const a of aliases) {
-    const v = map[flat(a)];
-    if (v !== undefined && v !== null && typeof v !== 'object' && String(v).trim() !== '') return String(v).trim();
-  }
-  return '';
-}
-
-function parseCSV(t) {
-  const rows = []; let r = [], c = '', q = false;
-  for (let i = 0; i < t.length; i++) {
-    const ch = t[i];
-    if (ch === '"' && q && t[i + 1] === '"') { c += '"'; i++; }
-    else if (ch === '"') q = !q;
-    else if (ch === ',' && !q) { r.push(c); c = ''; }
-    else if ((ch === '\n' || ch === '\r') && !q) {
-      if (ch === '\r' && t[i + 1] === '\n') i++;
-      r.push(c); if (r.some(v => v.trim())) rows.push(r); r = []; c = '';
-    } else c += ch;
-  }
-  r.push(c); if (r.some(v => v.trim())) rows.push(r);
-  return rows;
-}
-
+const CATEGORIES = ['Minibus', 'Midibus', 'Standards', 'Articulés', 'BHNS', 'LE & Cars'];
 async function getJSON(url, headers) {
   const r = await fetch(url, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
-}
-
-const asList = raw => Array.isArray(raw) ? raw
-  : (raw && (raw.data || raw.vehicules || Object.values(raw).find(Array.isArray))) || [];
-
-// ---------- catégories ----------
-const CATEGORIES = ['Minibus', 'Midibus', 'Standards', 'Articulés', 'BHNS', 'LE & Cars'];
-
-function categorize(...hints) {
-  const t = norm(hints.join(' '));
-  if (/\bmini/.test(t)) return 'Minibus';
-  if (/\bmidi/.test(t)) return 'Midibus';
-  if (/articul|double/.test(t)) return 'Articulés';
-  if (/bhns|brt|\btram/.test(t)) return 'BHNS';
-  if (/\bcar\b|autocar|\ble\b|low entry|intercit|tourisme/.test(t)) return 'LE & Cars';
-  return 'Standards';
-}
-
-function motorLabel(v) {
-  const t = norm(v);
-  if (!t) return '';
-  if (/hybrid/.test(t)) return 'Hybride';
-  if (/electr|elec|batterie/.test(t)) return 'Électrique';
-  if (/gnv|gaz|biogaz|cng/.test(t)) return 'GNV';
-  if (/hydrog/.test(t)) return 'Hydrogène';
-  if (/diesel|gazole/.test(t)) return 'Diesel';
-  return String(v).trim();
-}
-
-function yearOf(v) {
-  const m = String(v ?? '').match(/(19|20)\d{2}/);
-  return m ? m[0] : '';
-}
-
-function dateOf(v) {
-  const s = String(v ?? '').trim();
-  if (!s) return '';
-  const d = new Date(s);
-  if (!isNaN(d)) return d.toISOString().slice(0, 10);
-  const m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
-  if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
-  return '';
-}
-
-function statusLabel(v) {
-  const t = norm(v);
-  if (!t) return '';
-  if (/dispo/.test(t)) return 'Disponible';
-  if (/prepa/.test(t)) return 'En préparation';
-  if (/atelier|panne|repar/.test(t)) return 'Aux ateliers';
-  if (/location|loue/.test(t)) return 'En location';
-  return '';
-}
-
-// ---------- normalisation des véhicules ----------
-function fromTM(v) {
-  const marque = pick(v, ['marque', 'constructeur', 'brand', 'fabricant']);
-  const modele = pick(v, ['modele', 'model', 'nom_modele', 'designation', 'nom']);
-  const type = pick(v, ['categorie', 'category', 'type_vehicule', 'type', 'genre']);
-  return {
-    ref: pick(v, ['numero_parc', 'num_parc', 'n_parc', 'parc_numero', 'numero', 'immatriculation', 'id']),
-    marque, modele,
-    categorie: categorize(type, modele),
-    moteur: motorLabel(pick(v, ['motorisation', 'moteur', 'energie', 'carburant', 'type_moteur'])),
-    annee: yearOf(pick(v, ['mise_en_service', 'date_mise_en_service', 'mes', 'annee', 'year', 'date_achat'])),
-    places: pick(v, ['places', 'nb_places', 'capacite', 'places_totales']),
-    portes: pick(v, ['portes', 'nb_portes']),
-    clim: pick(v, ['climatisation', 'clim', 'ventilation']),
-    accessibilite: pick(v, ['accessibilite', 'pmr']),
-    options: pick(v, ['options', 'options_usine']),
-    statut: '', retour: ''
-  };
-}
-
-function fromSheet(rows, categorie) {
-  if (!rows || rows.length < 2) return [];
-  const head = rows[0].map(flat);
-  const col = (...names) => { for (const n of names) { const i = head.indexOf(flat(n)); if (i !== -1) return i; } return -1; };
-  const C = {
-    ref: col('Numéro de Parc', 'N° de parc', 'Numéro de Parc Réparation prévue', 'Parc', 'Numéro'),
-    marque: col('Marque'), modele: col('Modèle', 'Modele'),
-    moteur: col('Motorisation', 'Moteur'), annee: col('M.E.S', 'Mise en service', 'Année'),
-    statut: col('Statut', 'Disponibilité'), retour: col('Date de retour', 'Date de retour DATE MAXIMUM ATTEINTE'),
-    places: col('Places'), portes: col('Portes'), clim: col('Ventilation', 'Climatisation'),
-    options: col("OPTIONS D'USINE", 'Options')
-  };
-  const g = (row, k) => (C[k] >= 0 ? String(row[C[k]] ?? '').trim() : '');
-  return rows.slice(1).map(row => ({
-    ref: g(row, 'ref'), marque: g(row, 'marque'), modele: g(row, 'modele'),
-    categorie: categorie || categorize(g(row, 'modele')),
-    moteur: motorLabel(g(row, 'moteur')), annee: yearOf(g(row, 'annee')),
-    places: g(row, 'places'), portes: g(row, 'portes'), clim: g(row, 'clim'), accessibilite: '', options: g(row, 'options'),
-    statut: statusLabel(g(row, 'statut')), retour: dateOf(g(row, 'retour'))
-  })).filter(v => v.ref || v.modele);
 }
 
 // ---------- tarifs ----------
@@ -153,6 +31,7 @@ const TARIF_DEFAUT = {
   midibus:  { j: 200, s: 1200, m: 4000 },
   standard: { j: 250, s: 1500, m: 5000 },
   articule: { j: 300, s: 1800, m: 6000 },
+  bhns:     { j: 250, s: 1500, m: 5000 },
   carle:    { j: 250, s: 1500, m: 5000 }
 };
 const TARIF_META = [
@@ -160,6 +39,7 @@ const TARIF_META = [
   ['midibus',  'Midibus',          'Midibus',   ''],
   ['standard', 'Standards',        'Standards', ''],
   ['articule', 'Articulés',        'Articulés', ''],
+  ['bhns',     'BHNS',             'BHNS',      'À partir du N3'],
   ['carle',    'Cars | LE',        'LE & Cars', 'À partir du N4']
 ];
 
@@ -180,18 +60,19 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Méthode non autorisée' });
   }
 
-  const { SUPABASE_URL, TM_API_KEY, TM_API_BASE } = process.env;
+  const { SUPABASE_URL } = process.env;
   const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_KEY;
-  const sources = { tm: false, sheet: false, db: false };
+  const sources = { manual: false, db: false };
   const warnings = [];
 
   // 1) Base de données : app_config, tarifs, photos
-  let cfg = {}, tarifRows = [], photoRows = [];
-  if (SUPABASE_URL && SUPABASE_SERVICE_KEY) {
-    const h = { apikey: SUPABASE_SERVICE_KEY, Authorization: 'Bearer ' + SUPABASE_SERVICE_KEY, Accept: 'application/json' };
+  let cfg = {}, tarifRows = [], photoRows = [], dbBase = '', dbH = null;
+  if (SUPABASE_URL && SUPABASE_SECRET_KEY) {
+    const h = { apikey: SUPABASE_SECRET_KEY, Authorization: 'Bearer ' + SUPABASE_SECRET_KEY, Accept: 'application/json' };
     const base = SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/';
+    dbBase = base; dbH = h;
     const [a, b, c] = await Promise.allSettled([
-      getJSON(base + 'app_config?select=key,value&key=in.(site_links,parc_sheet_urls)', h),
+      getJSON(base + 'app_config?select=key,value&key=in.(site_links)', h),
       getJSON(base + 'tarifs?select=key,value', h),
       getJSON(base + 'parc_photos?select=cle,storage_path,ordre&order=ordre.asc,created_at.asc', h)
     ]);
@@ -210,62 +91,16 @@ export default async function handler(req, res) {
     (photos[p.cle] = photos[p.cle] || []).push(photoBase + p.storage_path.split('/').map(encodeURIComponent).join('/'));
   }
 
-  // 2) API Transport Manager (clé uniquement côté serveur)
-  let list = [];
-  let enLocation = new Map();
-  if (TM_API_KEY && TM_API_BASE) {
-    const h = { Authorization: 'Bearer ' + TM_API_KEY, Accept: 'application/json' };
-    const base = TM_API_BASE.replace(/\/$/, '');
-    const [glob, loc] = await Promise.allSettled([
-      getJSON(base + '/api/v1/vehicules?parc=global&limit=1000', h),
-      getJSON(base + '/api/v1/vehicules?parc=location&limit=1000', h)
-    ]);
-    if (glob.status === 'fulfilled') {
-      list = asList(glob.value).map(fromTM).filter(v => v.ref || v.modele);
-      sources.tm = list.length > 0;
-    } else warnings.push('tm');
-    if (loc.status === 'fulfilled') {
-      for (const raw of asList(loc.value)) {
-        const ref = pick(raw, ['numero_parc', 'num_parc', 'n_parc', 'parc_numero', 'numero', 'immatriculation', 'id']);
-        if (ref) enLocation.set(ref, dateOf(pick(raw, ['date_fin', 'fin', 'retour'])));
-      }
-    }
-  } else {
-    warnings.push('tm-config');
-  }
-
-  // 3) Google Sheet(s) : liens stockés en base (aucune URL dans le code)
-  const sheetUrls = cfg.parc_sheet_urls && typeof cfg.parc_sheet_urls === 'object' ? cfg.parc_sheet_urls : {};
-  const sheetRows = [];
-  await Promise.all(Object.entries(sheetUrls).map(async ([cat, url]) => {
-    try {
-      const u = new URL(url);
-      if (u.protocol !== 'https:') return;
-      const r = await fetch(u, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const text = await r.text();
-      if (text.trim().startsWith('<')) throw new Error('not csv');
-      const category = CATEGORIES.includes(cat) ? cat : '';
-      sheetRows.push(...fromSheet(parseCSV(text), category));
-    } catch (e) { warnings.push('sheet:' + cat); }
-  }));
-  sources.sheet = sheetRows.length > 0;
-
-  // 4) Fusion par numéro de parc : le Sheet complète/écrase statut, retour, détails
-  const byRef = new Map();
-  const noRef = [];
-  for (const v of list) (v.ref ? byRef.set(v.ref, v) : noRef.push(v));
-  for (const s of sheetRows) {
-    const base = s.ref ? byRef.get(s.ref) : null;
-    if (base) {
-      for (const [k, val] of Object.entries(s)) if (val) base[k] = val;
-    } else if (s.ref) byRef.set(s.ref, s); else noRef.push(s);
-  }
-  const vehicles = [...byRef.values(), ...noRef];
-  for (const v of vehicles) {
-    if (!v.statut && v.ref && enLocation.has(v.ref)) { v.statut = 'En location'; v.retour = enLocation.get(v.ref) || ''; }
-    v.cle = cleOf(v.marque, v.modele);
-    if (v.statut !== 'En location') v.retour = '';
+  // Seule la nouvelle table, vide à sa création, alimente le catalogue.
+  // Aucun ancien cache, import ou donnée TM n'est repris.
+  let vehicles = [];
+  if (!dbH) return res.status(503).json({ error: 'Catalogue indisponible' });
+  try {
+    const rows = await getJSON(dbBase + 'parc_vehicules?select=ref,marque,modele,categorie,moteur,annee,places,portes,clim,accessibilite,options,conso,statut,retour&publie=eq.true&order=ref.asc', dbH);
+    vehicles = rows.map(v => ({ ...v, cle: cleOf(v.marque, v.modele) }));
+    sources.manual = true;
+  } catch (e) {
+    return res.status(503).json({ error: 'Catalogue indisponible' });
   }
 
   // 5) Modèles agrégés (catalogue)
@@ -275,7 +110,7 @@ export default async function handler(req, res) {
     let m = models.get(v.cle);
     if (!m) {
       m = { cle: v.cle, categorie: v.categorie, marque: v.marque, modele: v.modele, moteurs: [], annees: {}, quantite: 0, disponibles: 0,
-        suivis: 0, places: '', portes: '', clim: '', accessibilite: '', options: '', photos: photos[v.cle] || [] };
+        suivis: 0, places: '', portes: '', clim: '', accessibilite: '', options: '', conso: '', photos: photos['manuel:' + v.cle] || [] };
       models.set(v.cle, m);
     }
     m.quantite++;
@@ -283,7 +118,7 @@ export default async function handler(req, res) {
     if (v.statut === 'Disponible') m.disponibles++;
     if (v.moteur && !m.moteurs.includes(v.moteur)) m.moteurs.push(v.moteur);
     if (v.annee) m.annees[v.annee] = (m.annees[v.annee] || 0) + 1;
-    for (const k of ['places', 'portes', 'clim', 'accessibilite', 'options']) if (!m[k] && v[k]) m[k] = v[k];
+    for (const k of ['places', 'portes', 'clim', 'accessibilite', 'options', 'conso']) if (!m[k] && v[k]) m[k] = v[k];
   }
   const modelList = [...models.values()].sort((a, b) =>
     CATEGORIES.indexOf(a.categorie) - CATEGORIES.indexOf(b.categorie) || (a.marque + a.modele).localeCompare(b.marque + b.modele, 'fr'));
@@ -305,7 +140,7 @@ export default async function handler(req, res) {
     categories: CATEGORIES.map(c => ({ nom: c, quantite: vehicles.filter(v => v.categorie === c).length }))
   };
 
-  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=900');
+  res.setHeader('Cache-Control', vehicles.length ? 'public, s-maxage=120, stale-while-revalidate=600' : 'no-store');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   return res.status(200).json({
     generated_at: new Date().toISOString(),
@@ -316,7 +151,9 @@ export default async function handler(req, res) {
     // champs publics uniquement (liste blanche)
     vehicles: vehicles.map(v => ({
       ref: v.ref, cle: v.cle, categorie: v.categorie, marque: v.marque, modele: v.modele,
-      moteur: v.moteur, annee: v.annee, statut: v.statut, retour: v.retour
+      moteur: v.moteur, annee: v.annee, statut: v.statut, retour: v.retour,
+      // Les données d'état technique et kilométrage restent utilisées en
+      // interne, mais ne sont pas exposées aux visiteurs du site public.
     })),
     tarifs: buildTarifs(tarifRows),
     site_images: siteImages,

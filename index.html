@@ -1324,27 +1324,33 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
 
       <div class="pdf-stitle" style="margin-bottom:10px"><i class="fa-solid fa-bus"></i> Photos des véhicules, par modèle</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-        <button class="btn btn-primary" style="min-height:44px" onclick="pubLoadModels()"><i class="fa-solid fa-arrows-rotate"></i> Charger les modèles depuis TM</button>
+        <button class="btn btn-primary" style="min-height:44px" onclick="pubLoadModels()"><i class="fa-solid fa-arrows-rotate"></i> Charger les modèles du parc manuel</button>
         <input id="pub-model-search" placeholder="Filtrer les modèles…" oninput="renderPubModels()" style="flex:1;min-width:180px;min-height:44px;padding:8px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box">
       </div>
       <div id="pub-models-info" style="font-size:12px;color:var(--text-muted);margin-bottom:10px"></div>
-      <div id="pub-models"><div class="empty">Cliquez sur « Charger les modèles depuis TM ».</div></div>
+      <div id="pub-models"><div class="empty">Cliquez sur « Charger les modèles du parc manuel ».</div></div>
 
       <div style="margin-top:24px;border-top:1px solid var(--border-light);padding-top:18px">
-        <div class="pdf-stitle" style="margin-bottom:6px"><i class="fa-solid fa-shield-heart"></i> Disponibilités et sauvegarde du parc</div>
-        <p style="font-size:13px;color:var(--text-sec);margin:0 0 14px">Chaque matin, une copie du parc est mise à jour depuis TM. Ici, vous pouvez conserver un véhicule, corriger sa disponibilité ou sa date de retour : ces réglages restent actifs même si TM ne répond plus.</p>
-        <div id="pub-manual-list" style="margin-bottom:14px"></div>
-        <details style="border:1px solid var(--border-light);border-radius:12px;padding:12px 14px;background:var(--surface)">
-          <summary style="cursor:pointer;font-weight:700;color:var(--text)"><i class="fa-solid fa-plus"></i> Ajouter ou corriger un véhicule</summary>
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px">
-            <div class="field"><label>N° de parc *</label><input id="pub-manual-ref" style="width:100%" placeholder="Ex. 1204"></div>
-            <div class="field"><label>Marque</label><input id="pub-manual-marque" style="width:100%" placeholder="Mercedes-Benz"></div>
-            <div class="field"><label>Modèle</label><input id="pub-manual-modele" style="width:100%" placeholder="Citaro"></div>
-            <div class="field"><label>Catégorie</label><select id="pub-manual-categorie" style="width:100%"><option value="">Automatique</option><option>Minibus</option><option>Midibus</option><option>Standards</option><option>Articulés</option><option>BHNS</option><option>LE &amp; Cars</option></select></div>
-            <div class="field"><label>Disponibilité *</label><select id="pub-manual-statut" style="width:100%"><option>Disponible</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option></select></div>
-            <div class="field"><label>Retour prévu</label><input id="pub-manual-retour" type="date" style="width:100%"></div>
+        <div class="pdf-stitle">Parc manuel</div>
+        <p>Les véhicules ne sont publiés que lorsque la case « Publier » est cochée. Les photos sont associées au modèle.</p>
+        <div id="pub-manual-list"></div>
+        <details open><summary>Ajouter ou modifier un véhicule</summary>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px">
+            <div class="field"><label>N° de parc *</label><input id="pub-manual-ref" maxlength="80"></div>
+            <div class="field"><label>Marque *</label><input id="pub-manual-marque" maxlength="100"></div>
+            <div class="field"><label>Modèle *</label><input id="pub-manual-modele" maxlength="100"></div>
+            <div class="field"><label>Catégorie *</label><select id="pub-manual-categorie"><option>Minibus</option><option>Midibus</option><option>Standards</option><option>Articulés</option><option>BHNS</option><option>LE &amp; Cars</option></select></div>
+            <div class="field"><label>Disponibilité *</label><select id="pub-manual-statut"><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select></div>
+            <div class="field"><label>Retour prévu</label><input id="pub-manual-retour" type="date"></div>
+            <div class="field"><label>Motorisation</label><input id="pub-manual-moteur" maxlength="100"></div>
+            <div class="field"><label>Année</label><input id="pub-manual-annee" maxlength="4" inputmode="numeric"></div>
+            <div class="field"><label>Places</label><input id="pub-manual-places" maxlength="30"></div>
+            <div class="field"><label>État technique (%)</label><input id="pub-manual-etat_tech" type="number" min="0" max="100"></div>
+            <div class="field"><label>État intérieur (%)</label><input id="pub-manual-etat_int" type="number" min="0" max="100"></div>
+            <div class="field"><label>Kilométrage</label><input id="pub-manual-km" type="number" min="0"></div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn btn-primary" type="button" onclick="savePubManualVehicle()"><i class="fa-solid fa-floppy-disk"></i> Enregistrer la modification</button><span id="pub-manual-result" style="font-size:13px;font-weight:600"></span></div>
+          <label><input type="checkbox" id="pub-manual-publie"> Publier sur le site public</label>
+          <div><button class="btn btn-primary" type="button" onclick="savePubManualVehicle()">Enregistrer</button> <button class="btn" type="button" onclick="resetPubManualVehicle()">Nouveau</button> <span id="pub-manual-result"></span></div>
         </details>
       </div>
 
@@ -5004,7 +5010,7 @@ async function loadPublicSiteCard(){
   pubPhotos = data || [];
   renderPubSlots();
   renderPubModels();
-  await loadPubManualParc();
+  await pubLoadModels();
   if (['president', 'vice_president'].includes(currentUser.role)) { document.getElementById('pub-location-tarifs').style.display = ''; await loadPubLocationTarifs(); }
   if (currentUser.role === 'president'){
     document.getElementById('pub-config').style.display = '';
@@ -5012,61 +5018,36 @@ async function loadPublicSiteCard(){
   }
 }
 
-let pubManualVehicles = [], pubParcOverrides = {};
-const pubRefKey = v => String(v || '').trim().toLowerCase().replace(/[\s._-]+/g, '');
-function pubManualResult(message, ok){ const el = document.getElementById('pub-manual-result'); if (!el) return; el.textContent = message; el.style.color = ok ? '#166534' : '#991b1b'; }
+let pubManualVehicles = [], pubManualEditing = null;
+function pubManualResult(message, ok){ const el = document.getElementById('pub-manual-result'); if(el){el.textContent = message; el.style.color = ok ? '#166534' : '#991b1b';} }
+const manualFields = ['ref','marque','modele','categorie','statut','retour','moteur','annee','places','etat_tech','etat_int','km'];
 function renderPubManualParc(){
-  const el = document.getElementById('pub-manual-list'); if (!el) return;
-  const overrideRows = Object.entries(pubParcOverrides).map(([ref, value]) => ({ ref, ...value, override: true }));
-  const joined = [...pubManualVehicles.map(v => ({ ...v, ref: v.ref || v.numero_parc })), ...overrideRows.filter(o => !pubManualVehicles.some(v => pubRefKey(v.ref || v.numero_parc) === pubRefKey(o.ref)))];
-  if (!joined.length) { el.innerHTML = '<div class="empty">Aucune modification manuelle. Le parc affiché provient de TM et de sa dernière sauvegarde.</div>'; return; }
-  el.innerHTML = joined.map((v, i) => `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border-light)">
-    <div style="min-width:170px"><b>${escHtml(v.ref || 'Sans référence')}</b><div style="font-size:12px;color:var(--text-muted)">${escHtml([v.marque,v.modele].filter(Boolean).join(' ') || (v.override ? 'Correction de statut' : 'Véhicule manuel'))}</div></div>
-    <span style="font-size:13px;color:var(--text-sec)">${escHtml(v.statut || 'Disponible')}${v.retour ? ' · retour ' + escHtml(v.retour) : ''}</span>
-    <button class="btn btn-sm" type="button" onclick="editPubManualVehicle(${i})"><i class="fa-solid fa-pen"></i> Modifier</button>
-    <button class="btn btn-sm btn-danger" type="button" onclick="deletePubManualVehicle(${i})"><i class="fa-solid fa-trash"></i></button>
-  </div>`).join('');
-  window.__pubManualJoined = joined;
+  const el = document.getElementById('pub-manual-list');
+  if (!pubManualVehicles.length) { el.innerHTML = '<div class="empty">Aucun véhicule dans le parc manuel.</div>'; return; }
+  el.innerHTML = pubManualVehicles.map((v,i) => `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--border-light)"><b>${escHtml(v.ref)}</b><span>${escHtml(v.marque)} ${escHtml(v.modele)}</span><span>${escHtml(v.statut)} · ${v.publie ? 'Publié' : 'Masqué'}</span><button class="btn btn-sm" type="button" onclick="editPubManualVehicle(${i})">Modifier</button><button class="btn btn-sm btn-danger" type="button" onclick="deletePubManualVehicle(${i})">Supprimer</button></div>`).join('');
 }
 async function loadPubManualParc(){
-  try {
-    const [manual, overrides] = await Promise.all([siteConfigGet('parc_manual'), siteConfigGet('parc_overrides')]);
-    pubManualVehicles = Array.isArray(manual) ? manual : [];
-    pubParcOverrides = overrides && typeof overrides === 'object' ? overrides : {};
-    renderPubManualParc();
-  } catch(e) { pubManualResult('Impossible de charger les modifications : ' + e.message, false); }
+  const {data,error} = await sb.from('parc_vehicules').select('*').order('ref');
+  if(error) { pubManualResult('Chargement impossible : ' + error.message, false); return; }
+  pubManualVehicles = data || []; renderPubManualParc();
 }
-function editPubManualVehicle(i){
-  const v = (window.__pubManualJoined || [])[i]; if (!v) return;
-  document.getElementById('pub-manual-ref').value = v.ref || '';
-  document.getElementById('pub-manual-marque').value = v.marque || '';
-  document.getElementById('pub-manual-modele').value = v.modele || '';
-  document.getElementById('pub-manual-categorie').value = PUB_CATS.includes(v.categorie) ? v.categorie : '';
-  document.getElementById('pub-manual-statut').value = ['Disponible','En location','En préparation','Aux ateliers'].includes(v.statut) ? v.statut : 'Disponible';
-  document.getElementById('pub-manual-retour').value = v.retour || '';
-  document.getElementById('pub-manual-ref').scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
+function resetPubManualVehicle(){ pubManualEditing = null; for(const key of manualFields) document.getElementById('pub-manual-'+key).value = ''; document.getElementById('pub-manual-categorie').value='Standards'; document.getElementById('pub-manual-statut').value='Disponible'; document.getElementById('pub-manual-publie').checked=false; }
+function editPubManualVehicle(i){ const v=pubManualVehicles[i]; if(!v)return; pubManualEditing=v.id; for(const key of manualFields) document.getElementById('pub-manual-'+key).value=v[key] ?? ''; document.getElementById('pub-manual-publie').checked=v.publie; document.getElementById('pub-manual-ref').scrollIntoView({behavior:'smooth',block:'center'}); }
 async function savePubManualVehicle(){
   if (!canManagePublicSite()) return toast('Accès non autorisé');
-  const ref = document.getElementById('pub-manual-ref').value.trim();
-  const statut = document.getElementById('pub-manual-statut').value;
-  if (!ref) return pubManualResult('Le numéro de parc est obligatoire.', false);
-  const vehicle = { ref, marque: document.getElementById('pub-manual-marque').value.trim(), modele: document.getElementById('pub-manual-modele').value.trim(), categorie: document.getElementById('pub-manual-categorie').value, statut, retour: document.getElementById('pub-manual-retour').value };
-  const key = pubRefKey(ref), at = pubManualVehicles.findIndex(v => pubRefKey(v.ref || v.numero_parc) === key);
-  // Sans marque/modèle, il s'agit d'une correction sur un véhicule venant de TM.
-  if (vehicle.marque || vehicle.modele) { if (at >= 0) pubManualVehicles[at] = vehicle; else pubManualVehicles.push(vehicle); }
-  pubParcOverrides[key] = { statut, retour: statut === 'En location' ? vehicle.retour : '', updated_at: new Date().toISOString() };
-  try {
-    await Promise.all([siteConfigSet('parc_manual', pubManualVehicles), siteConfigSet('parc_overrides', pubParcOverrides)]);
-    pubManualResult('Modification enregistrée. Elle sera visible après le prochain rafraîchissement du site.', true);
-    renderPubManualParc(); logAction('site_public_parc', ref, 'a mis à jour la disponibilité du véhicule ' + ref);
-  } catch(e) { pubManualResult('Erreur : ' + e.message, false); }
+  const v={}; for(const key of manualFields) v[key]=document.getElementById('pub-manual-'+key).value.trim();
+  if(!v.ref || !v.marque || !v.modele || !v.categorie || !v.statut) return pubManualResult('Numéro, marque, modèle, catégorie et disponibilité sont obligatoires.',false);
+  for(const key of ['etat_tech','etat_int','km']) v[key]=v[key] === '' ? null : Number(v[key]);
+  if(['etat_tech','etat_int'].some(k=>v[k]!==null && (!Number.isInteger(v[k]) || v[k]<0 || v[k]>100)) || (v.km!==null && (!Number.isInteger(v.km) || v.km<0))) return pubManualResult('Vérifiez les états et le kilométrage.',false);
+  v.retour=v.retour || null; v.publie=document.getElementById('pub-manual-publie').checked;
+  const query=pubManualEditing ? sb.from('parc_vehicules').update(v).eq('id',pubManualEditing) : sb.from('parc_vehicules').insert(v);
+  const {error}=await query; if(error)return pubManualResult('Enregistrement impossible : '+error.message,false);
+  await loadPubManualParc(); resetPubManualVehicle(); await pubLoadModels(); pubManualResult('Véhicule enregistré. Le site se met à jour en quelques minutes.',true);
 }
 async function deletePubManualVehicle(i){
-  const v = (window.__pubManualJoined || [])[i]; if (!v || !confirm('Supprimer cette modification manuelle ?')) return;
-  const key = pubRefKey(v.ref); pubManualVehicles = pubManualVehicles.filter(x => pubRefKey(x.ref || x.numero_parc) !== key); delete pubParcOverrides[key];
-  try { await Promise.all([siteConfigSet('parc_manual', pubManualVehicles), siteConfigSet('parc_overrides', pubParcOverrides)]); renderPubManualParc(); pubManualResult('Modification supprimée.', true); }
-  catch(e) { pubManualResult('Erreur : ' + e.message, false); }
+  if(!canManagePublicSite()) return toast('Accès non autorisé'); const v=pubManualVehicles[i]; if(!v || !confirm('Supprimer ce véhicule ?'))return;
+  const {error}=await sb.from('parc_vehicules').delete().eq('id',v.id); if(error)return pubManualResult('Suppression impossible : '+error.message,false);
+  await loadPubManualParc(); resetPubManualVehicle(); await pubLoadModels(); pubManualResult('Véhicule supprimé.',true);
 }
 
 const PUB_LOCATION_TARIFS = [['minibus','Minibus'],['midibus','Midibus'],['standard','Standards'],['articule','Articulés'],['bhns','BHNS'],['carle','Cars / LE']];
@@ -5122,7 +5103,7 @@ function renderPubModels(){
       <div style="min-width:220px">
         <div style="font-size:13px;font-weight:700;color:var(--text)">${escHtml((x.m.marque + ' ' + x.m.modele).trim() || 'Modèle non renseigné')}</div>
         <div style="font-size:12px;color:var(--text-muted)">${x.m.n} véhicule(s)</div>
-        <select onchange="pubSetCat(${x.i}, this.value)" style="margin-top:6px;min-height:44px" aria-label="Catégorie">${PUB_CATS.map(c => `<option value="${escHtml(c)}"${c === x.m.categorie ? ' selected' : ''}>${escHtml(c)}</option>`).join('')}</select>
+
       </div>
       <div style="flex:1;min-width:120px">${pubThumbs(x.m.cle)}</div>
       <button class="btn btn-sm" style="min-height:44px" onclick="pubPickModel(${x.i})"><i class="fa-solid fa-plus"></i> Ajouter des photos</button>
@@ -5143,48 +5124,11 @@ async function pubSetCat(i, cat){
 }
 
 async function pubLoadModels(){
-  const info = document.getElementById('pub-models-info');
-  info.textContent = 'Chargement des véhicules depuis TM…';
-  try {
-    const asArr = raw => Array.isArray(raw) ? raw : (raw.data || raw.vehicules || Object.values(raw).find(Array.isArray) || []);
-    const fetchParc = async (parc, essai = 0) => {
-      const res = await tmFetch('/api/v1/vehicules?parc=' + parc + '&limit=1000');
-      const raw = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (essai < 2 && res.status >= 500){ await new Promise(r => setTimeout(r, 1500)); return fetchParc(parc, essai + 1); }
-        throw new Error(raw.error || ('HTTP ' + res.status));
-      }
-      return asArr(raw);
-    };
-    const ov = { data: [{ value: JSON.stringify(await siteConfigGet('parc_categories') || {}) }] };
-    const lg = await fetchParc('global');
-    const ll = await fetchParc('location').catch(() => []);
-    try { pubCatOverrides = JSON.parse(((ov.data || [])[0] || {}).value || '{}') || {}; } catch(e) { pubCatOverrides = {}; }
-    const seen = new Set();
-    const list = lg.concat(ll).filter(v => {
-      const r = pubPick(v, ['numero_parc','num_parc','n_parc','parc_numero','numero','immatriculation','id']);
-      if (!r) return true;
-      if (seen.has(r)) return false;
-      seen.add(r); return true;
-    });
-    const groups = {};
-    let sansNom = 0;
-    list.forEach(v => {
-      const marque = pubPick(v, ['marque','constructeur','brand','fabricant']);
-      const modele = pubPick(v, ['modele','model','nom_modele','designation','nom']);
-      if (!marque && !modele){ sansNom++; return; }
-      const cle = pubCle(marque, modele);
-      const type = pubPick(v, ['categorie','category','type_vehicule','type','genre']);
-      if (!groups[cle]) groups[cle] = { cle, marque, modele, categorie: pubCatOverrides[cle] || pubCategorize(type, modele), n: 0 };
-      groups[cle].n++;
-    });
-    pubModels = Object.values(groups).sort((a, b) => PUB_CATS.indexOf(a.categorie) - PUB_CATS.indexOf(b.categorie) || (a.marque + a.modele).localeCompare(b.marque + b.modele, 'fr'));
-    const cols = list.length ? Object.keys(list[0]).filter(k => typeof list[0][k] !== 'object').slice(0, 14).join(', ') : '';
-    info.innerHTML = `${list.length} véhicule(s) · ${pubModels.length} modèle(s)` + (sansNom ? ` · <span style="color:#991b1b">${sansNom} sans marque/modèle reconnus</span>` : '') + (cols ? `<br>Colonnes TM détectées : ${escHtml(cols)}` : '');
-    renderPubModels();
-  } catch(e){
-    info.innerHTML = '<span style="color:#991b1b">Erreur : ' + escHtml(e.message) + '</span>';
-  }
+  const info=document.getElementById('pub-models-info');
+  await loadPubManualParc();
+  const groups={}; for(const v of pubManualVehicles){ const cle='manuel:'+pubCle(v.marque,v.modele); if(!groups[cle]) groups[cle]={cle,marque:v.marque,modele:v.modele,categorie:v.categorie,n:0}; groups[cle].n++; }
+  pubModels=Object.values(groups); info.textContent=pubManualVehicles.length+' véhicule(s) · '+pubModels.length+' modèle(s)';
+  if(!pubModels.length) document.getElementById('pub-models').innerHTML='<div class="empty">Ajoutez un véhicule pour gérer ses photos.</div>'; else renderPubModels();
 }
 
 function pubPickFiles(multiple, cb){
