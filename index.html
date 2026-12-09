@@ -1428,6 +1428,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
           <div class="field" style="flex:1;min-width:200px"><label>Début d&#39;affichage (facultatif)</label><input id="pop-debut" type="datetime-local" style="width:100%;box-sizing:border-box"></div>
           <div class="field" style="flex:1;min-width:200px"><label>Fin d&#39;affichage (facultatif)</label><input id="pop-fin" type="datetime-local" style="width:100%;box-sizing:border-box"></div>
         </div>
+        <div class="field"><label>Crédit de l’image du pop-up</label><input id="pop-image-credit" maxlength="200" style="width:100%"></div>
         <div class="field"><label>Image (facultatif)</label>
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
             <img id="pop-img-prev" alt="" style="display:none;width:120px;height:68px;object-fit:cover;border-radius:10px">
@@ -5385,6 +5386,7 @@ async function loadPublicContentCard(){
     document.getElementById("pop-lien").value = pop.lien || "";
     document.getElementById("pop-debut").value = contentLocal(pop.debut);
     document.getElementById("pop-fin").value = contentLocal(pop.fin);
+    document.getElementById("pop-image-credit").value = pop.image_credit || "";
     contentSetImage("pop", pop.image || "");
   }
   const links = await contentCfgGet("site_links_extra");
@@ -5503,6 +5505,7 @@ async function savePopup(){
     debut: contentIso(document.getElementById("pop-debut").value),
     fin: contentIso(document.getElementById("pop-fin").value),
     image: image ? contentUrl(image) : "",
+    image_credit: document.getElementById("pop-image-credit").value.trim(),
     id: document.getElementById("pop-reset").checked || !old.id ? String(Date.now()) : old.id
   };
   const { error } = await contentCfgSet("site_popup", val);
