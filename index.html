@@ -1398,6 +1398,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
           <div class="field" style="flex:1;min-width:160px"><label>Auteur</label><input id="art-auteur" style="width:100%;box-sizing:border-box"></div>
           <div class="field" style="flex:1;min-width:200px"><label>Date de publication</label><input id="art-date" type="datetime-local" style="width:100%;box-sizing:border-box"></div>
         </div>
+        <div class="field"><label>Crédit de l’image de couverture</label><input id="art-image-credit" maxlength="200" style="width:100%" placeholder="Photographe ou titulaire des droits"></div>
         <div class="field"><label>Image de couverture</label>
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
             <img id="art-img-prev" alt="" style="display:none;width:120px;height:68px;object-fit:cover;border-radius:10px">
@@ -5102,6 +5103,7 @@ function pubThumbs(cle){
   if (!list.length) return '<span style="font-size:12px;color:var(--text-muted)">Aucune photo</span>';
   return list.map(p => `<span style="position:relative;display:inline-block;margin:0 8px 8px 0">
       <img src="${escHtml(pubUrl(p.storage_path))}" alt="" loading="lazy" style="width:84px;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--border-light);display:block">
+      <button class="btn btn-sm" type="button" onclick="pubEditPhotoCredit('${p.id}')" title="Modifier le crédit de cette photo" style="display:block;width:84px;padding:3px;font-size:11px">${p.credit ? 'Modifier crédit' : 'Ajouter crédit'}</button>
       <button class="btn btn-sm btn-danger" onclick="pubDeletePhoto('${p.id}')" title="Supprimer cette photo" style="position:absolute;top:-8px;right:-8px;min-width:28px;min-height:28px;padding:0;border-radius:50%"><i class="fa-solid fa-xmark"></i></button>
     </span>`).join('');
 }
@@ -5232,6 +5234,17 @@ async function pubDeleteCle(cle){
   if (!old.length) return;
   await sb.storage.from(PUB_BUCKET).remove(old.map(p => p.storage_path));
   await sb.from('parc_photos').delete().eq('cle', cle);
+}
+
+async function pubEditPhotoCredit(id){
+  if (!canManagePublicSite()) return toast('Accès non autorisé');
+  const photo = pubPhotos.find(p => String(p.id) === String(id)); if (!photo) return;
+  const credit = prompt('Crédit photo : nom du photographe ou du titulaire des droits', photo.credit || '');
+  if (credit === null) return;
+  if (credit.trim().length > 200) return alert('Le crédit doit contenir 200 caractères maximum.');
+  const {error} = await sb.from('parc_photos').update({credit:credit.trim()}).eq('id',photo.id);
+  if(error) return alert('Impossible d’enregistrer le crédit : ' + error.message);
+  await reloadPubPhotos(); toast('Crédit enregistré');
 }
 
 async function pubDeletePhoto(id){
@@ -5406,6 +5419,7 @@ function fillArticleForm(a){
   document.getElementById("art-resume").value = a.resume || "";
   document.getElementById("art-contenu").value = a.contenu || "";
   document.getElementById("art-categorie").value = a.categorie || "";
+  document.getElementById("art-image-credit").value = a.image_credit || "";
   document.getElementById("art-auteur").value = a.auteur || (currentUser.nom_affiche || currentUser.username || "");
   document.getElementById("art-date").value = contentLocal(a.publie_le || new Date().toISOString());
   document.getElementById("art-publie").checked = !!a.publie;
@@ -5432,6 +5446,7 @@ async function saveArticle(){
     categorie: document.getElementById("art-categorie").value.trim(),
     auteur: document.getElementById("art-auteur").value.trim(),
     image_url: image ? contentUrl(image) : "",
+    image_credit: document.getElementById("art-image-credit").value.trim(),
     publie: document.getElementById("art-publie").checked,
     publie_le: contentIso(document.getElementById("art-date").value) || new Date().toISOString()
   };
