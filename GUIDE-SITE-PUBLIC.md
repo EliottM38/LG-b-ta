@@ -21,3 +21,5 @@ Pour des véhicules d'années différentes, ajoutez une série par année en ind
 Pour supprimer plusieurs fiches, cochez les véhicules dans le parc puis utilisez **Supprimer les véhicules cochés**. Une confirmation indique le nombre de véhicules. Les photos enregistrées sont conservées.
 
 Pour attribuer des photos différentes à un même modèle selon l'année, ouvrez **Photos des véhicules, par modèle**. Sous chaque modèle, ajoutez une photo ou un lien dans la ligne de l'année souhaitée. Sur la fiche publique, le bouton « Voir la photo » à côté de l'année affiche sa photo ; les photos du modèle restent également disponibles.
+
+Dans **Parc manuel**, la liste est présentée par modèle, avec douze modèles par page. Utilisez les filtres ou la recherche pour trouver un modèle, puis ouvrez-le pour voir ses véhicules. La case de sélection porte uniquement sur les véhicules affichés de ce modèle ; les coches déjà posées dans d'autres modèles restent actives et leur nombre est indiqué.
