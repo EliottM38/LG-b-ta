@@ -1337,7 +1337,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><select id="pub-manual-status-filter" onchange="renderPubManualParc()" aria-label="Filtrer par disponibilité"><option value="">Toutes les disponibilités</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select><select id="pub-manual-published-filter" onchange="renderPubManualParc()" aria-label="Filtrer par publication"><option value="">Tous les véhicules</option><option value="yes">Publiés</option><option value="no">Masqués</option></select></div>
         <p>Pour changer l’ordre du site, cochez les véhicules à déplacer, choisissez leur destination puis enregistrez. Les véhicules d’un même modèle restent regroupés sur le site.</p>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><label>Déplacer avant <select id="pub-order-target"><option value="">La fin de la liste</option></select></label><button class="btn" type="button" onclick="movePubSelection()">Déplacer la sélection</button><button class="btn btn-primary" type="button" onclick="savePubOrder()">Enregistrer l’ordre</button><span id="pub-order-result" role="status"></span></div>
-        <div id="pub-manual-list"></div><div class="pdf-stitle" style="margin-top:16px">Changer la disponibilité des véhicules cochés</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0"><label>Disponibilité<select id="pub-bulk-status"><option value="">Ne pas modifier</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select></label><label>Retour prévu<input id="pub-bulk-return" type="date"></label><label><input id="pub-bulk-clear-return" type="checkbox"> Effacer la date de retour</label><button class="btn btn-primary" type="button" onclick="savePubBulk()">Appliquer aux véhicules cochés</button><span id="pub-bulk-result" role="status"></span></div>
+        <div id="pub-manual-list"></div><div style="margin:12px 0"><button type="button" class="btn btn-danger" onclick="deletePubSelected()">Supprimer les véhicules cochés</button><span id="pub-delete-result" role="status" style="margin-left:10px"></span></div><div class="pdf-stitle" style="margin-top:16px">Changer la disponibilité des véhicules cochés</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0"><label>Disponibilité<select id="pub-bulk-status"><option value="">Ne pas modifier</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select></label><label>Retour prévu<input id="pub-bulk-return" type="date"></label><label><input id="pub-bulk-clear-return" type="checkbox"> Effacer la date de retour</label><button class="btn btn-primary" type="button" onclick="savePubBulk()">Appliquer aux véhicules cochés</button><span id="pub-bulk-result" role="status"></span></div>
         <details id="pub-manual-editor"><summary id="pub-manual-heading">Ajouter un véhicule</summary><p>Renseignez le modèle et les caractéristiques communes. Pour changer seulement la disponibilité, cochez les véhicules dans la liste ci-dessus.</p>
           <div id="pub-batch-controls" style="margin-top:14px"><div class="field"><label for="pub-manual-count">Nombre de véhicules</label><input id="pub-manual-count" type="number" min="1" max="100" value="1" oninput="updatePubBatchMode()"></div><p style="font-size:13px;color:var(--text-sec)">Les caractéristiques s’appliquent à toute la série. Pour une autre année, ajoutez une nouvelle série avec cette année.</p><div class="field" id="pub-batch-refs-wrap" style="display:none"><label for="pub-batch-refs">Numéros de parc : un par ligne *</label><textarea id="pub-batch-refs" style="width:100%;resize:vertical" rows="6" placeholder="1001&#10;1002&#10;1003"></textarea><small id="pub-batch-hint" aria-live="polite"></small></div></div>
           <div class="pdf-stitle" style="margin-top:18px">Identifier le véhicule</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">            <div class="field" id="pub-single-ref-wrap"><label>N° de parc *</label><input id="pub-manual-ref" maxlength="80"></div>
@@ -5110,6 +5110,15 @@ async function savePubManualVehicle(){
   } catch(error) { pubManualResult('Enregistrement impossible : '+error.message,false); }
   finally { button.disabled = false; }
 }
+async function deletePubSelected(){
+  if(!canManagePublicSite())return toast('Accès non autorisé');
+  const selected=pubManualVehicles.filter(v=>pubSelected.has(v.id)),out=document.getElementById('pub-delete-result');
+  if(!selected.length){out.textContent='Cochez les véhicules à supprimer.';return;}
+  if(!confirm(`Supprimer définitivement ${selected.length} véhicule(s) du parc ? Les photos des modèles seront conservées.`))return;
+  const {data,error}=await sb.from('parc_vehicules').delete().in('id',selected.map(v=>v.id)).select('id');
+  if(error){out.textContent='Suppression impossible : '+error.message;return;}
+  const count=(data||[]).length;pubSelected.clear();await pubLoadModels();out.textContent=count===selected.length?`${count} véhicule(s) supprimé(s).`:`${count} sur ${selected.length} véhicule(s) supprimé(s). Vérifiez vos droits.`;
+}
 async function deletePubManualVehicle(i){
   if(!canManagePublicSite()) return toast('Accès non autorisé'); const v=pubManualVehicles[i]; if(!v || !confirm('Supprimer ce véhicule ?'))return;
   const {error}=await sb.from('parc_vehicules').delete().eq('id',v.id); if(error)return pubManualResult('Suppression impossible : '+error.message,false);
@@ -5173,7 +5182,8 @@ function renderPubModels(){
 
       </div>
       <div style="flex:1;min-width:120px">${pubThumbs(x.m.cle)}</div>
-      <button class="btn btn-sm" style="min-height:44px" onclick="pubPickModel(${x.i})"><i class="fa-solid fa-plus"></i> Ajouter des photos</button><button class="btn btn-sm" type="button" onclick="pubAddUrl('model',${x.i})">Ajouter par lien</button>
+      <button class="btn btn-sm" style="min-height:44px" onclick="pubPickModel(${x.i})"><i class="fa-solid fa-plus"></i> Photo du modèle</button><button class="btn btn-sm" type="button" onclick="pubAddUrl('model',${x.i})">Lien du modèle</button>
+      ${x.m.annees.slice().sort().map(year=>`<div style="flex-basis:100%;padding-left:12px"><b>Photos ${escHtml(year)}</b> ${pubThumbs(x.m.cle+':annee:'+year)} <button class="btn btn-sm" type="button" onclick="pubPickModel(${x.i},'${year}')">Ajouter une photo</button> <button class="btn btn-sm" type="button" onclick="pubAddUrl('model',${x.i},'${year}')">Ajouter un lien</button></div>`).join('')}
     </div>`).join('');
 }
 
@@ -5193,7 +5203,7 @@ async function pubSetCat(i, cat){
 async function pubLoadModels(){
   const info=document.getElementById('pub-models-info');
   await loadPubManualParc();
-  const groups={}; for(const v of pubManualVehicles){ const cle='manuel:'+pubCle(v.marque,v.modele); if(!groups[cle]) groups[cle]={cle,marque:v.marque,modele:v.modele,categorie:v.categorie,n:0}; groups[cle].n++; }
+  const groups={}; for(const v of pubManualVehicles){ const cle='manuel:'+pubCle(v.marque,v.modele); if(!groups[cle]) groups[cle]={cle,marque:v.marque,modele:v.modele,categorie:v.categorie,n:0,annees:[]}; groups[cle].n++; if (/^\d{4}$/.test(v.annee||'') && !groups[cle].annees.includes(v.annee)) groups[cle].annees.push(v.annee); }
   pubModels=Object.values(groups); info.textContent=pubManualVehicles.length+' véhicule(s) · '+pubModels.length+' modèle(s)';
   if(!pubModels.length) document.getElementById('pub-models').innerHTML='<div class="empty">Ajoutez un véhicule pour gérer ses photos.</div>'; else renderPubModels();
 }
@@ -5208,18 +5218,18 @@ function pubPickSlot(i){
   const s = PUB_SLOTS[i]; if (!s) return;
   pubPickFiles(false, files => pubUpload('site:' + s[0], '', s[1], 'site', files, true));
 }
-function pubPickModel(i){
+function pubPickModel(i, year){
   const m = pubModels[i]; if (!m) return;
-  pubPickFiles(true, files => pubUpload(m.cle, m.marque, m.modele, m.categorie, files, false));
+  pubPickFiles(true, files => pubUpload(m.cle+(year?':annee:'+year:''), m.marque, m.modele, m.categorie, files, false));
 }
 
-async function pubAddUrl(kind,i){
+async function pubAddUrl(kind,i,year){
   if(!canManagePublicSite())return toast('Accès non autorisé');
   const item=kind==='site'?PUB_SLOTS[i]:pubModels[i];if(!item)return;
   const raw=prompt('Lien HTTPS ou HTTP direct vers une image :');if(raw===null)return;
   const url=contentUrl(raw);if(!url)return alert('Saisissez un lien HTTP ou HTTPS valide.');
   const credit=prompt('Crédit photo (facultatif) :','');if(credit===null)return;if(credit.trim().length>200)return alert('Crédit trop long.');
-  const cle=kind==='site'?'site:'+item[0]:item.cle;
+  const cle=kind==='site'?'site:'+item[0]:item.cle+(year?':annee:'+year:'');
   const row={cle,marque:kind==='model'?item.marque:'',modele:kind==='model'?item.modele:item[1],categorie:kind==='model'?item.categorie:'site',storage_path:url,credit:credit.trim(),ordre:kind==='site'?-Date.now():pubPhotos.filter(p=>p.cle===cle).length,uploaded_by:currentUser.nom_affiche||currentUser.username};
   const {error}=await sb.from('parc_photos').insert(row);if(error)return alert('Impossible d’ajouter la photo : '+error.message);
   await reloadPubPhotos();toast('Photo ajoutée.');

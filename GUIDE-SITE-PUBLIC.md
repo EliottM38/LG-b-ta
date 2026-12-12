@@ -17,3 +17,7 @@ Dans **Parc manuel**, cochez les véhicules à déplacer. Dans **Déplacer avant
 Sur le catalogue, les véhicules restent regroupés par modèle : l’ordre des modèles suit la position du premier véhicule de chaque modèle. Sur la fiche d’un modèle, ses véhicules suivent l’ordre choisi. Les visiteurs peuvent sélectionner un autre tri dans le catalogue.
 
 Pour des véhicules d'années différentes, ajoutez une série par année en indiquant les numéros de parc de chacune. Les nouveaux véhicules d'un modèle sont placés par numéro parmi ceux déjà classés ; l'ordre personnalisé existant n'est pas réorganisé. La fiche publique montre l'année en face de chaque numéro.
+
+Pour supprimer plusieurs fiches, cochez les véhicules dans le parc puis utilisez **Supprimer les véhicules cochés**. Une confirmation indique le nombre de véhicules. Les photos enregistrées sont conservées.
+
+Pour attribuer des photos différentes à un même modèle selon l'année, ouvrez **Photos des véhicules, par modèle**. Sous chaque modèle, ajoutez une photo ou un lien dans la ligne de l'année souhaitée. Sur la fiche publique, le bouton « Voir la photo » à côté de l'année affiche sa photo ; les photos du modèle restent également disponibles.
