@@ -1300,14 +1300,14 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
   </div>
 
   <div class="card site-admin-panel" id="card-site-studio" style="margin-bottom:16px;display:none">
-    <div class="card-header"><span class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Studio du site</span><div style="display:flex;gap:8px"><button class="btn btn-sm" onclick="previewSiteStudio()"><i class="fa-solid fa-eye"></i> Prévisualiser</button><button class="btn btn-sm" onclick="saveSiteStudio(true)"><i class="fa-solid fa-floppy-disk"></i> Enregistrer le brouillon</button><button class="btn btn-primary btn-sm" onclick="saveSiteStudio(false)"><i class="fa-solid fa-cloud-arrow-up"></i> Publier</button></div></div>
+    <div class="card-header"><span class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Modifier les pages du site</span><div style="display:flex;gap:8px"><button class="btn btn-sm" onclick="previewSiteStudio()"><i class="fa-solid fa-eye"></i> Prévisualiser</button><button class="btn btn-sm" onclick="saveSiteStudio(true)"><i class="fa-solid fa-floppy-disk"></i> Enregistrer le brouillon</button><button class="btn btn-primary btn-sm" onclick="saveSiteStudio(false)"><i class="fa-solid fa-cloud-arrow-up"></i> Publier</button></div></div>
     <div style="padding:18px 20px">
       <div class="pdf-stitle">Identité et action principale</div>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div class="field"><label>Nom affiché</label><input id="studio-name" style="width:100%" placeholder="Lutèce Group"></div><div class="field"><label>Slogan</label><input id="studio-slogan" style="width:100%" placeholder="Opérateur de transport"></div><div class="field"><label>URL du logo</label><input id="studio-logo" style="width:100%" placeholder="https://…"></div><div class="field"><label>Bouton principal</label><input id="studio-cta" style="width:100%" placeholder="Nous rejoindre"></div></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div class="field"><label>Nom affiché</label><input id="studio-name" style="width:100%" placeholder="Lutèce Group"></div><div class="field"><label>Slogan</label><input id="studio-slogan" style="width:100%" placeholder="Slogan facultatif"></div><div class="field"><label>URL du logo</label><input id="studio-logo" style="width:100%" placeholder="https://…"></div><div class="field"><label>Bouton principal</label><input id="studio-cta" style="width:100%" placeholder="Nous rejoindre"></div></div>
       <div class="pdf-stitle" style="margin-top:18px">Couleurs</div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px"><div class="field"><label>Bleu principal</label><input id="studio-navy" type="color" value="#0d1f4e" style="width:100%;height:42px"></div><div class="field"><label>Or</label><input id="studio-gold" type="color" value="#b8922a" style="width:100%;height:42px"></div><div class="field"><label>Couleur d’accent</label><input id="studio-accent" type="color" value="#1e3a8a" style="width:100%;height:42px"></div></div>
-      <div class="pdf-stitle" style="margin-top:18px">Pages et référencement</div>
-      <div class="field"><label>Page à modifier</label><select id="studio-page" onchange="loadStudioPageFields()" style="width:100%"><option value="index.html">Accueil</option><option value="presentation.html">Présentation</option><option value="forfaits.html">Forfaits</option><option value="reglement.html">Règlement</option><option value="rejoindre.html">Nous rejoindre</option><option value="pole-location.html">Pôle Location</option><option value="pole-exploitation.html">Pôle Exploitation</option><option value="pole-financement.html">Pôle Financement</option></select></div>
+      <div class="pdf-stitle" style="margin-top:18px">Modifier le titre et l’introduction d’une page</div><p>Choisissez une page. Les autres textes de la page ne sont pas modifiables ici. Pour le règlement, utilisez « Page règlement » plus bas.</p>
+      <div class="field"><label>Page à modifier</label><select id="studio-page" onchange="changeStudioPage()" style="width:100%"><option value="index.html">Accueil</option><option value="presentation.html">Présentation</option><option value="forfaits.html">Forfaits</option><option value="reglement.html">Règlement</option><option value="rejoindre.html">Nous rejoindre</option><option value="pole-location.html">Pôle Location</option><option value="pole-exploitation.html">Pôle Exploitation</option><option value="pole-financement.html">Pôle Financement</option></select></div>
       <div class="field"><label>Titre de la page</label><input id="studio-page-title" style="width:100%"></div><div class="field"><label>Texte d’introduction</label><textarea id="studio-page-intro" rows="3" style="width:100%"></textarea></div><div class="field"><label>Description Google</label><textarea id="studio-page-description" rows="2" style="width:100%"></textarea></div>
       <div class="pdf-stitle" style="margin-top:18px">Publication</div><label style="display:flex;gap:8px;align-items:center"><input id="studio-published" type="checkbox" checked> Le site est publiquement accessible</label><div class="field" style="margin-top:12px"><label>Versions précédentes</label><div style="display:flex;gap:8px"><select id="studio-history" style="flex:1"><option value="">Aucune version</option></select><button type="button" class="btn" onclick="restoreStudioVersion()">Restaurer</button></div></div><div id="studio-preview" style="display:none;margin-top:16px;border:1px solid var(--border);border-radius:14px;overflow:hidden"></div><div id="studio-result" style="margin-top:12px;font-weight:600"></div>
     </div>
@@ -1315,9 +1315,9 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
 
   <!-- Site public : photos, visuels, liens (lus par /api/public-parc) -->
   <div class="card site-admin-panel" id="card-public-site" style="margin-bottom:16px;display:none">
-    <div class="card-header"><span class="card-title"><i class="fa-solid fa-images"></i> Visuels et parc du site</span></div>
+    <div class="card-header"><span class="card-title"><i class="fa-solid fa-images"></i> Parc, photos et liens</span></div>
     <div style="padding:16px 20px">
-      <p style="font-size:13px;color:var(--text-sec);margin-bottom:16px">Les photos envoyées ici s'affichent sur le site public de l'alliance. Aucune clé ni URL n'est stockée dans le code : tout est en base de données.</p>
+      <p style="font-size:13px;color:var(--text-sec);margin-bottom:16px">Les photos envoyées ici s'affichent sur le site public de l'alliance. Ajoutez les véhicules, leurs photos et les visuels des pages.</p>
 
       <div class="pdf-stitle" id="site-assets" style="margin-bottom:10px"><i class="fa-solid fa-images"></i> Visuels du site</div>
       <div id="pub-site-slots" style="margin-bottom:22px"></div>
@@ -1333,8 +1333,9 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
       <div style="margin-top:24px;border-top:1px solid var(--border-light);padding-top:18px">
         <div class="pdf-stitle">Parc manuel</div>
         <p>Les véhicules ne sont publiés que lorsque la case « Publier » est cochée. Les photos sont associées au modèle.</p>
-        <div id="pub-manual-list"></div>
-        <details open><summary>Ajouter ou modifier des véhicules</summary>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0"><label>Catégorie <select id="pub-manual-filter" onchange="renderPubManualParc()"><option value="">Toutes</option><option>Minibus</option><option>Midibus</option><option>Standards</option><option>Articulés</option><option>BHNS</option><option>LE &amp; Cars</option></select></label><input id="pub-manual-search" placeholder="N° de parc, marque ou modèle" oninput="renderPubManualParc()"></div>
+        <div id="pub-manual-list"></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0"><label>Disponibilité<select id="pub-bulk-status"><option value="">Ne pas modifier</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select></label><label>Retour prévu<input id="pub-bulk-return" type="date"></label><label><input id="pub-bulk-clear-return" type="checkbox"> Effacer la date de retour</label><button class="btn btn-primary" type="button" onclick="savePubBulk()">Modifier la sélection</button><span id="pub-bulk-result" role="status"></span></div>
+        <details id="pub-manual-editor"><summary id="pub-manual-heading">Ajouter un véhicule</summary>
           <div id="pub-batch-controls" style="margin-top:14px"><div class="field"><label for="pub-manual-count">Nombre de véhicules</label><input id="pub-manual-count" type="number" min="1" max="100" value="1" oninput="updatePubBatchMode()"></div><p style="font-size:13px;color:var(--text-sec)">Les caractéristiques ci-dessous s’appliquent à tous les véhicules. Vous pourrez ensuite modifier chaque fiche séparément.</p><div class="field" id="pub-batch-refs-wrap" style="display:none"><label for="pub-batch-refs">Numéros de parc : un par ligne *</label><textarea id="pub-batch-refs" style="width:100%;resize:vertical" rows="6" placeholder="1001&#10;1002&#10;1003"></textarea><small id="pub-batch-hint" aria-live="polite"></small></div></div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px">
             <div class="field" id="pub-single-ref-wrap"><label>N° de parc *</label><input id="pub-manual-ref" maxlength="80"></div>
@@ -1353,7 +1354,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
             <div class="field"><label>Consommation</label><input id="pub-manual-conso" maxlength="100"></div>
             <div class="field"><label>État technique (%)</label><input id="pub-manual-etat_tech" type="number" min="0" max="100"></div>
             <div class="field"><label>État intérieur (%)</label><input id="pub-manual-etat_int" type="number" min="0" max="100"></div>
-            <div class="field"><label>Kilométrage</label><input id="pub-manual-km" type="number" min="0"></div>
+
           </div>
           <label><input type="checkbox" id="pub-manual-publie"> Publier sur le site public</label>
           <div><button class="btn btn-primary" id="pub-manual-save" type="button" onclick="savePubManualVehicle()">Enregistrer</button> <button class="btn" type="button" onclick="resetPubManualVehicle()">Nouveau</button> <span id="pub-manual-result"></span></div>
@@ -1371,11 +1372,6 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
       <div id="pub-config" style="display:none;margin-top:24px;border-top:1px solid var(--border-light);padding-top:18px">
         <div class="pdf-stitle" style="margin-bottom:10px"><i class="fa-solid fa-link"></i> Liens affichés sur le site public</div>
         <div id="pub-links-fields"></div>
-        <div class="pdf-stitle" style="margin:18px 0 10px"><i class="fa-solid fa-table"></i> Google Sheets du parc (statuts, disponibilités)</div>
-        <div class="field">
-          <label>Un lien par ligne, au format : Catégorie | lien CSV (Minibus, Midibus, Standards, Articulés, BHNS, LE &amp; Cars)</label>
-          <textarea id="pub-sheet-urls" rows="5" placeholder="Standards | https://…/pub?output=csv" style="width:100%;box-sizing:border-box"></textarea>
-        </div>
         <button class="btn btn-primary" style="min-height:44px" onclick="savePubConfig()"><i class="fa-solid fa-floppy-disk"></i> Sauvegarder</button>
         <div id="pub-config-result" style="margin-top:10px;font-size:13px;font-weight:600"></div>
       </div>
@@ -1402,7 +1398,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
         <div class="field"><label>Image de couverture</label>
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
             <img id="art-img-prev" alt="" style="display:none;width:120px;height:68px;object-fit:cover;border-radius:10px">
-            <input type="hidden" id="art-image-url">
+            <input type="url" id="art-image-url" placeholder="https://… lien direct vers l’image" style="min-width:240px" oninput="contentPreviewUrl('art')">
             <input type="file" id="art-file" accept="image/*" onchange="contentPickImage(this,&#39;art&#39;)">
             <button class="btn btn-sm" type="button" style="min-height:44px" onclick="contentClearImage(&#39;art&#39;)">Retirer l&#39;image</button>
           </div></div>
@@ -1432,7 +1428,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
         <div class="field"><label>Image (facultatif)</label>
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
             <img id="pop-img-prev" alt="" style="display:none;width:120px;height:68px;object-fit:cover;border-radius:10px">
-            <input type="hidden" id="pop-image-url">
+            <input type="url" id="pop-image-url" placeholder="https://… lien direct vers l’image" style="min-width:240px" oninput="contentPreviewUrl('pop')">
             <input type="file" id="pop-file" accept="image/*" onchange="contentPickImage(this,&#39;pop&#39;)">
             <button class="btn btn-sm" type="button" style="min-height:44px" onclick="contentClearImage(&#39;pop&#39;)">Retirer l&#39;image</button>
           </div></div>
@@ -1449,21 +1445,12 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
         <div id="extra-result" style="margin-top:10px;font-size:13px;font-weight:600"></div>
       </div>
 
-      <div id="site-discord" style="margin-top:26px;border-top:1px solid var(--border-light);padding-top:18px">
-        <div class="pdf-stitle" style="margin-bottom:10px"><i class="fa-brands fa-discord"></i> Widget Discord</div>
-        <div class="field"><label>Identifiant du serveur, ou code du widget copié depuis Discord (laisser vide pour masquer le widget)</label>
-          <input id="dc-id" placeholder="Identifiant ou code iframe" style="width:100%;box-sizing:border-box"></div>
-        <div class="field"><label>Thème</label><select id="dc-theme" style="min-height:44px"><option value="dark">Sombre</option><option value="light">Clair</option></select></div>
-        <button class="btn btn-primary" style="min-height:44px" onclick="saveDiscord()"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
-        <div id="dc-result" style="margin-top:10px;font-size:13px;font-weight:600"></div>
-      </div>
-
       <div id="site-reglement" style="margin-top:26px;border-top:1px solid var(--border-light);padding-top:18px">
         <div class="pdf-stitle" style="margin-bottom:10px"><i class="fa-solid fa-scale-balanced"></i> Page règlement</div>
-        <p style="font-size:13px;color:var(--text-sec);margin-bottom:14px">Le contenu du règlement reste versionné dans le site. Ces champs permettent de mettre à jour son bandeau sans modifier le code.</p>
+        <p style="font-size:13px;color:var(--text-sec);margin-bottom:14px">Modifiez les articles ci-dessous : une ligne par règle. Les changements sont publiés lorsque vous enregistrez.</p>
         <div class="field"><label>Version affichée</label><input id="rg-version" placeholder="2027.01" style="width:100%;box-sizing:border-box"></div>
         <div class="field"><label>Introduction</label><textarea id="rg-introduction" rows="2" style="width:100%;box-sizing:border-box"></textarea></div>
-        <button class="btn btn-primary" style="min-height:44px" onclick="saveReglementConfig()"><i class="fa-solid fa-floppy-disk"></i> Enregistrer le bandeau</button>
+        <div id="rg-sections"></div><button class="btn btn-primary" style="min-height:44px" onclick="saveReglementConfig()"><i class="fa-solid fa-floppy-disk"></i> Publier le règlement</button>
         <div id="rg-result" style="margin-top:10px;font-size:13px;font-weight:600"></div>
       </div>
     </div>
@@ -2061,7 +2048,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
 
 <script>
 // ============================================================
-// CONFIG SUPABASE 
+// CONFIG SUPABASE
 // ============================================================
 let sb = null;
 
@@ -3288,7 +3275,7 @@ function calcInterim(){
   const id=parseInt(membreEl.value);
   const m=membres.find(x=>x.id===id);
   const forfait=m?m.forfait:'Standard';
-  
+
   let poleLabel,pu;
   if(pole==='conduite'){
     poleLabel='Pôle Conduite — Conducteurs';
@@ -3303,20 +3290,20 @@ function calcInterim(){
     else if(forfait==='Ultimate'){pu=75;} // Ultimate non-gratuit
     else{pu=150;} // Standard
   }
-  
+
   const gratuit=(pu===0);
   const total=gratuit?0:pu*nb*nbu;
-  
+
   document.getElementById('i-pole-label').textContent=poleLabel;
   document.getElementById('i-pu').textContent=fe(pu);
   document.getElementById('i-nb-label').textContent=nb;
   document.getElementById('i-total-calc').textContent=gratuit?'GRATUIT':fe(total);
-  
+
   // Afficher/masquer l'étiquette "prioritaire"
   const prioritaireLabel=document.getElementById('i-prioritaire-label');
   const isUltimate=forfait==='Ultimate'&&nb<=30;
   if(prioritaireLabel)prioritaireLabel.style.display=isUltimate?'block':'none';
-  
+
   // Sauvegarder le calcul en mémoire
   window.interimCalc={pole,pu,nb,nbu,gratuit,total};
 }
@@ -3328,24 +3315,24 @@ async function saveInterim(){
   const dd=document.getElementById('i-date-debut').value;
   const df=document.getElementById('i-date-fin').value;
   if(!dd||!df){alert('Les dates sont obligatoires.');return;}
-  
+
   const pole=document.getElementById('i-pole').value;
   const nb=parseInt(document.getElementById('i-nb').value)||1;
   const nbu=parseInt(document.getElementById('i-nb-unites').value)||1;
   const stat=document.getElementById('i-statut').value;
   const notes=document.getElementById('i-notes').value.trim();
-  
+
   const calc=window.interimCalc||{};
   const pu=calc.pu||0;
   const total=calc.total||0;
   const gratuit=calc.gratuit||false;
-  
+
   // Vérifier si c'est "prioritaire" (Ultimate avec ≤30 personnes)
   const prioritaire=m.forfait==='Ultimate'&&nb<=30;
-  
+
   const durKey=pole==='conduite'?'semaine':'jour';
   const durLabel=pole==='conduite'?'semaine':'jour';
-  
+
   const rec={
     membre_id:mid,
     membre_pseudo:m.pseudo,
@@ -3367,7 +3354,7 @@ async function saveInterim(){
     date_creation:tod(),
     created_by:currentUser.id,
   };
-  
+
   const isEditI = !!editInterimId;
   if (isEditI) {
     const {error:errI} = await sb.from('interimaires').update(rec).eq('id', editInterimId);
@@ -4928,7 +4915,7 @@ function pubCategorize(){
   if (/\bcar\b|autocar|\ble\b|low entry|intercit|tourisme/.test(t)) return 'LE & Cars';
   return 'Standards';
 }
-function pubUrl(path){ return sb.storage.from(PUB_BUCKET).getPublicUrl(path).data.publicUrl; }
+function pubUrl(path){ return /^https?:\/\//i.test(path || '') ? contentUrl(path) : sb.storage.from(PUB_BUCKET).getPublicUrl(path).data.publicUrl; }
 
 function openSiteAdminSection(id, button){
   const section = document.getElementById(id);
@@ -4971,8 +4958,14 @@ async function loadSiteStudio(){
     loadStudioPageFields();
   } catch(e) { contentRes('studio-result', 'Erreur de chargement : ' + e.message, false); }
 }
+let activeStudioPage = null;
+function changeStudioPage(){
+  if (activeStudioPage) siteStudio.pages[activeStudioPage] = { title: document.getElementById('studio-page-title').value.trim().slice(0,140), intro: document.getElementById('studio-page-intro').value.trim().slice(0,500), description: document.getElementById('studio-page-description').value.trim().slice(0,260) };
+  loadStudioPageFields();
+}
 function loadStudioPageFields(){
   const key = document.getElementById('studio-page').value, p = siteStudio.pages[key] || {};
+  activeStudioPage = key;
   document.getElementById('studio-page-title').value = p.title || '';
   document.getElementById('studio-page-intro').value = p.intro || '';
   document.getElementById('studio-page-description').value = p.description || '';
@@ -5028,11 +5021,27 @@ async function loadPublicSiteCard(){
 
 let pubManualVehicles = [], pubManualEditing = null;
 function pubManualResult(message, ok){ const el = document.getElementById('pub-manual-result'); if(el){el.textContent = message; el.style.color = ok ? '#166534' : '#991b1b';} }
-const manualFields = ['ref','marque','modele','categorie','statut','retour','moteur','annee','places','portes','clim','accessibilite','options','conso','etat_tech','etat_int','km'];
+const manualFields = ['ref','marque','modele','categorie','statut','retour','moteur','annee','places','portes','clim','accessibilite','options','conso','etat_tech','etat_int'];
+const pubSelected = new Set();
 function renderPubManualParc(){
-  const el = document.getElementById('pub-manual-list');
-  if (!pubManualVehicles.length) { el.innerHTML = '<div class="empty">Aucun véhicule dans le parc manuel.</div>'; return; }
-  el.innerHTML = pubManualVehicles.map((v,i) => `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--border-light)"><b>${escHtml(v.ref)}</b><span>${escHtml(v.marque)} ${escHtml(v.modele)}</span><span>${escHtml(v.statut)} · ${v.publie ? 'Publié' : 'Masqué'}</span><button class="btn btn-sm" type="button" onclick="editPubManualVehicle(${i})">Modifier</button><button class="btn btn-sm btn-danger" type="button" onclick="deletePubManualVehicle(${i})">Supprimer</button></div>`).join('');
+  const el=document.getElementById('pub-manual-list');
+  const cat=document.getElementById('pub-manual-filter').value;
+  const q=pubNorm(document.getElementById('pub-manual-search').value);
+  const rows=pubManualVehicles.map((v,i)=>({v,i})).filter(({v})=>(!cat||v.categorie===cat)&&(!q||pubNorm([v.ref,v.marque,v.modele].join(' ')).includes(q)));
+  if(!rows.length){el.innerHTML='<div class="empty">Aucun véhicule dans cette sélection.</div>';return;}
+  const all=rows.every(({v})=>pubSelected.has(v.id));
+  el.innerHTML=`<label><input type="checkbox" ${all?'checked':''} onchange="selectPubVisible(this.checked)"> Sélectionner les ${rows.length} véhicules affichés</label><p>${pubSelected.size} véhicule(s) sélectionné(s)</p>`+rows.map(({v,i})=>`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--border-light)"><label><input type="checkbox" ${pubSelected.has(v.id)?'checked':''} onchange="selectPubVehicle(${i},this.checked)"> <b>${escHtml(v.ref)}</b></label><span>${escHtml(v.marque)} ${escHtml(v.modele)}</span><span>${escHtml(v.statut)}${v.retour?' · Retour : '+escHtml(v.retour):''} · ${v.publie?'Publié':'Masqué'}</span><button class="btn btn-sm" type="button" onclick="editPubManualVehicle(${i})">Modifier</button><button class="btn btn-sm btn-danger" type="button" onclick="deletePubManualVehicle(${i})">Supprimer</button></div>`).join('');
+}
+function selectPubVehicle(i,on){const v=pubManualVehicles[i];if(!v)return;on?pubSelected.add(v.id):pubSelected.delete(v.id);renderPubManualParc();}
+function selectPubVisible(on){const cat=document.getElementById('pub-manual-filter').value,q=pubNorm(document.getElementById('pub-manual-search').value);pubManualVehicles.filter(v=>(!cat||v.categorie===cat)&&(!q||pubNorm([v.ref,v.marque,v.modele].join(' ')).includes(q))).forEach(v=>on?pubSelected.add(v.id):pubSelected.delete(v.id));renderPubManualParc();}
+async function savePubBulk(){
+  if(!canManagePublicSite())return toast('Accès non autorisé');
+  const out=document.getElementById('pub-bulk-result'),ids=[...pubSelected],status=document.getElementById('pub-bulk-status').value,date=document.getElementById('pub-bulk-return').value,clear=document.getElementById('pub-bulk-clear-return').checked;
+  if(!ids.length){out.textContent='Sélectionnez au moins un véhicule.';return;} if(date&&clear){out.textContent='Choisissez une date ou son effacement.';return;}
+  const update={};if(status)update.statut=status;if(date||clear)update.retour=clear?null:date;if(!Object.keys(update).length){out.textContent='Choisissez une modification.';return;}
+  const {data,error}=await sb.from('parc_vehicules').update(update).in('id',ids).select('id');
+  if(error){out.textContent='Modification impossible : '+error.message;return;}
+  const changed=(data||[]).length;pubSelected.clear();await loadPubManualParc();out.textContent=changed===ids.length?`${changed} véhicule(s) mis à jour.`:`${changed} sur ${ids.length} véhicule(s) mis à jour. Vérifiez vos droits.`;
 }
 async function loadPubManualParc(){
   const {data,error} = await sb.from('parc_vehicules').select('*').order('ref');
@@ -5048,8 +5057,8 @@ function updatePubBatchMode(){
   document.getElementById('pub-batch-hint').textContent = multiple ? `${refs.length} numéro(s) saisi(s) sur ${count}` : '';
 }
 document.getElementById('pub-batch-refs').addEventListener('input', updatePubBatchMode);
-function resetPubManualVehicle(){ pubManualEditing = null; for(const key of manualFields) document.getElementById('pub-manual-'+key).value = ''; document.getElementById('pub-manual-categorie').value='Standards'; document.getElementById('pub-manual-statut').value='Disponible'; document.getElementById('pub-manual-publie').checked=false; document.getElementById('pub-manual-count').value='1'; document.getElementById('pub-batch-refs').value=''; document.getElementById('pub-batch-controls').style.display=''; updatePubBatchMode(); }
-function editPubManualVehicle(i){ const v=pubManualVehicles[i]; if(!v)return; pubManualEditing=v.id; document.getElementById('pub-batch-controls').style.display='none'; updatePubBatchMode(); for(const key of manualFields) document.getElementById('pub-manual-'+key).value=v[key] ?? ''; document.getElementById('pub-manual-publie').checked=v.publie; document.getElementById('pub-manual-ref').scrollIntoView({behavior:'smooth',block:'center'}); }
+function resetPubManualVehicle(){ pubManualEditing = null; document.getElementById('pub-manual-heading').textContent='Ajouter un véhicule'; for(const key of manualFields) document.getElementById('pub-manual-'+key).value = ''; document.getElementById('pub-manual-categorie').value='Standards'; document.getElementById('pub-manual-statut').value='Disponible'; document.getElementById('pub-manual-publie').checked=false; document.getElementById('pub-manual-count').value='1'; document.getElementById('pub-batch-refs').value=''; document.getElementById('pub-batch-controls').style.display=''; updatePubBatchMode(); }
+function editPubManualVehicle(i){ const v=pubManualVehicles[i]; if(!v)return; pubManualEditing=v.id; document.getElementById('pub-manual-editor').open=true; document.getElementById('pub-manual-heading').textContent='Modifier le véhicule '+v.ref; document.getElementById('pub-batch-controls').style.display='none'; updatePubBatchMode(); for(const key of manualFields) document.getElementById('pub-manual-'+key).value=v[key] ?? ''; document.getElementById('pub-manual-publie').checked=v.publie; document.getElementById('pub-manual-ref').scrollIntoView({behavior:'smooth',block:'center'}); }
 async function savePubManualVehicle(){
   if (!canManagePublicSite()) return toast('Accès non autorisé');
   const v={}; for(const key of manualFields) v[key]=document.getElementById('pub-manual-'+key).value.trim();
@@ -5059,8 +5068,8 @@ async function savePubManualVehicle(){
   if (refs.length !== count || refs.some(ref => !ref || ref.length > 80)) return pubManualResult(`Saisissez ${count} numéro(s) de parc valide(s), un par ligne.`,false);
   if (new Set(refs.map(ref => ref.toLocaleLowerCase('fr'))).size !== refs.length) return pubManualResult('Chaque numéro de parc doit être différent.',false);
   if(!v.marque || !v.modele || !v.categorie || !v.statut) return pubManualResult('Marque, modèle, catégorie et disponibilité sont obligatoires.',false);
-  for(const key of ['etat_tech','etat_int','km']) v[key]=v[key] === '' ? null : Number(v[key]);
-  if(['etat_tech','etat_int'].some(k=>v[k]!==null && (!Number.isInteger(v[k]) || v[k]<0 || v[k]>100)) || (v.km!==null && (!Number.isInteger(v.km) || v.km<0))) return pubManualResult('Vérifiez les états et le kilométrage.',false);
+  for(const key of ['etat_tech','etat_int']) v[key]=v[key] === '' ? null : Number(v[key]);
+  if(['etat_tech','etat_int'].some(k=>v[k]!==null && (!Number.isInteger(v[k]) || v[k]<0 || v[k]>100))) return pubManualResult('Les états doivent être compris entre 0 et 100 %.',false);
   v.retour=v.retour || null; v.publie=document.getElementById('pub-manual-publie').checked;
   const query=pubManualEditing ? sb.from('parc_vehicules').update(v).eq('id',pubManualEditing) : sb.from('parc_vehicules').insert(refs.map(ref => ({...v, ref})));
   const button = document.getElementById('pub-manual-save'); button.disabled = true;
@@ -5115,7 +5124,7 @@ function renderPubSlots(){
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border-light)">
       <div style="min-width:190px;font-size:13px;font-weight:600;color:var(--text)">${escHtml(s[1])}</div>
       <div style="flex:1;min-width:120px">${pubThumbs('site:' + s[0])}</div>
-      <button class="btn btn-sm" style="min-height:44px" onclick="pubPickSlot(${i})"><i class="fa-solid fa-upload"></i> Remplacer</button>
+      <button class="btn btn-sm" style="min-height:44px" onclick="pubPickSlot(${i})"><i class="fa-solid fa-upload"></i> Fichier</button><button class="btn btn-sm" type="button" onclick="pubAddUrl('site',${i})">Ajouter par lien</button>
     </div>`).join('');
 }
 
@@ -5133,7 +5142,7 @@ function renderPubModels(){
 
       </div>
       <div style="flex:1;min-width:120px">${pubThumbs(x.m.cle)}</div>
-      <button class="btn btn-sm" style="min-height:44px" onclick="pubPickModel(${x.i})"><i class="fa-solid fa-plus"></i> Ajouter des photos</button>
+      <button class="btn btn-sm" style="min-height:44px" onclick="pubPickModel(${x.i})"><i class="fa-solid fa-plus"></i> Ajouter des photos</button><button class="btn btn-sm" type="button" onclick="pubAddUrl('model',${x.i})">Ajouter par lien</button>
     </div>`).join('');
 }
 
@@ -5173,6 +5182,17 @@ function pubPickModel(i){
   pubPickFiles(true, files => pubUpload(m.cle, m.marque, m.modele, m.categorie, files, false));
 }
 
+async function pubAddUrl(kind,i){
+  if(!canManagePublicSite())return toast('Accès non autorisé');
+  const item=kind==='site'?PUB_SLOTS[i]:pubModels[i];if(!item)return;
+  const raw=prompt('Lien HTTPS ou HTTP direct vers une image :');if(raw===null)return;
+  const url=contentUrl(raw);if(!url)return alert('Saisissez un lien HTTP ou HTTPS valide.');
+  const credit=prompt('Crédit photo (facultatif) :','');if(credit===null)return;if(credit.trim().length>200)return alert('Crédit trop long.');
+  const cle=kind==='site'?'site:'+item[0]:item.cle;
+  const row={cle,marque:kind==='model'?item.marque:'',modele:kind==='model'?item.modele:item[1],categorie:kind==='model'?item.categorie:'site',storage_path:url,credit:credit.trim(),ordre:kind==='site'?-Date.now():pubPhotos.filter(p=>p.cle===cle).length,uploaded_by:currentUser.nom_affiche||currentUser.username};
+  const {error}=await sb.from('parc_photos').insert(row);if(error)return alert('Impossible d’ajouter la photo : '+error.message);
+  await reloadPubPhotos();toast('Photo ajoutée.');
+}
 // Réduit les grandes photos avant envoi (site plus rapide, stockage allégé)
 async function pubResize(file, max){
   max = max || 2200;
@@ -5217,8 +5237,8 @@ async function pubUpload(cle, marque, modele, categorie, files, replace){
       const oldPaths = old.map(p => p.storage_path);
       const { error: deleteRowsError } = await sb.from('parc_photos').delete().eq('cle', cle).in('storage_path', oldPaths);
       if (deleteRowsError) throw deleteRowsError;
-      const { error: deleteFilesError } = await sb.storage.from(PUB_BUCKET).remove(oldPaths);
-      if (deleteFilesError) console.warn('Anciennes photos à supprimer manuellement :', deleteFilesError.message);
+      const storedPaths = oldPaths.filter(path => !/^https?:\/\//i.test(path));
+      if (storedPaths.length) { const { error: deleteFilesError } = await sb.storage.from(PUB_BUCKET).remove(storedPaths); if (deleteFilesError) console.warn('Anciennes photos à supprimer manuellement :', deleteFilesError.message); }
     }
     toast('Photo(s) envoyée(s) ✓');
     logAction('parc_photo', '', 'a mis à jour les photos du site public (' + (modele || cle) + ')');
@@ -5233,7 +5253,8 @@ async function pubUpload(cle, marque, modele, categorie, files, replace){
 async function pubDeleteCle(cle){
   const old = pubPhotos.filter(p => p.cle === cle);
   if (!old.length) return;
-  await sb.storage.from(PUB_BUCKET).remove(old.map(p => p.storage_path));
+  const storedPaths = old.map(p => p.storage_path).filter(path => !/^https?:\/\//i.test(path));
+  if (storedPaths.length) await sb.storage.from(PUB_BUCKET).remove(storedPaths);
   await sb.from('parc_photos').delete().eq('cle', cle);
 }
 
@@ -5252,7 +5273,7 @@ async function pubDeletePhoto(id){
   if (!canManagePublicSite()) return toast('Accès non autorisé');
   const p = pubPhotos.find(x => String(x.id) === String(id)); if (!p) return;
   if (!confirm('Supprimer cette photo du site public ?')) return;
-  await sb.storage.from(PUB_BUCKET).remove([p.storage_path]);
+  if (!/^https?:\/\//i.test(p.storage_path)) await sb.storage.from(PUB_BUCKET).remove([p.storage_path]);
   const { error } = await sb.from('parc_photos').delete().eq('id', p.id);
   if (error){ alert('Erreur : ' + error.message); return; }
   toast('Photo supprimée');
@@ -5268,11 +5289,10 @@ async function reloadPubPhotos(){
 
 // ---- Liens publics + liens Google Sheet (Président) — stockés dans app_config ----
 async function loadPubConfig(){
-  const [links, sheets] = await Promise.all([siteConfigGet('site_links'), siteConfigGet('parc_sheet_urls')]);
+  const links = await siteConfigGet('site_links');
   document.getElementById('pub-links-fields').innerHTML = PUB_LINKS.map(l => `
     <div class="field"><label>${escHtml(l[1])}</label>
       <input id="pub-link-${l[0]}" value="${escHtml((links || {})[l[0]] || '')}" placeholder="https://…" style="width:100%"></div>`).join('');
-  document.getElementById('pub-sheet-urls').value = Object.keys(sheets || {}).map(k => k + ' | ' + sheets[k]).join('\n');
 }
 
 async function savePubConfig(){
@@ -5286,21 +5306,8 @@ async function savePubConfig(){
     try { const u = new URL(v); if (!/^https?:$/.test(u.protocol)) throw 0; links[l[0]] = u.toString(); }
     catch(e) { return fail('Lien invalide : ' + l[1]); }
   }
-  const sheets = {};
-  const lines = (document.getElementById('pub-sheet-urls').value || '').split('\n').map(s => s.trim()).filter(Boolean);
-  for (const line of lines){
-    const i = line.indexOf('|');
-    if (i < 0) return fail('Format attendu : Catégorie | lien — ligne : ' + line.slice(0, 40));
-    const cat = line.slice(0, i).trim();
-    let url = line.slice(i + 1).trim();
-    if (!PUB_CATS.includes(cat)) return fail('Catégorie inconnue : ' + cat);
-    url = url.replace('/pubhtml', '/pub?output=csv');
-    if (!url.includes('output=csv')) url += (url.includes('?') ? '&' : '?') + 'output=csv';
-    try { const u = new URL(url); if (u.protocol !== 'https:') throw 0; } catch(e) { return fail('Lien Sheet invalide pour ' + cat); }
-    sheets[cat] = url;
-  }
   try {
-    await Promise.all([siteConfigSet('site_links', links), siteConfigSet('parc_sheet_urls', sheets)]);
+    await siteConfigSet('site_links', links);
     out.textContent = 'Enregistré. Le site public se met à jour en quelques minutes.'; out.style.color = '#166534';
     logAction('site_public_config', '', 'a mis à jour les liens du site public');
   } catch(e){ fail('Erreur : ' + e.message); }
@@ -5362,6 +5369,7 @@ async function contentPickImage(input, pre){
   } catch(e){ toast("Erreur : " + e.message); }
   input.value = "";
 }
+function contentPreviewUrl(pre){const url=contentUrl(document.getElementById(pre+'-image-url').value),img=document.getElementById(pre+'-img-prev');if(url){img.src=url;img.style.display='';}else{img.removeAttribute('src');img.style.display='none';}}
 function contentClearImage(pre){
   document.getElementById(pre + "-image-url").value = "";
   const img = document.getElementById(pre + "-img-prev"); img.removeAttribute("src"); img.style.display = "none";
@@ -5391,10 +5399,9 @@ async function loadPublicContentCard(){
   }
   const links = await contentCfgGet("site_links_extra");
   if (Array.isArray(links)) document.getElementById("extra-links").value = links.map(l => l.label + " | " + l.url + " | " + (l.zone || "footer")).join("\n");
-  const dc = await contentCfgGet("site_discord");
-  if (dc){ document.getElementById("dc-id").value = dc.id || ""; document.getElementById("dc-theme").value = dc.theme === "light" ? "light" : "dark"; }
   const rg = await contentCfgGet("site_reglement");
   if (rg){ document.getElementById("rg-version").value = rg.version || ""; document.getElementById("rg-introduction").value = rg.introduction || ""; }
+  await loadReglementEditor(rg);
 }
 
 async function loadArticles(){
@@ -5495,6 +5502,7 @@ async function savePopup(){
   if (lien && !contentUrl(lien)) return contentRes("pop-result", "Lien du bouton invalide.", false);
   const image = document.getElementById("pop-image-url").value.trim();
   if (image && !contentUrl(image)) return contentRes("pop-result", "Image du pop-up invalide.", false);
+  if (document.getElementById('pop-actif').checked && !document.getElementById('pop-titre').value.trim() && !document.getElementById('pop-texte').value.trim()) return contentRes('pop-result', 'Ajoutez un titre ou un texte pour afficher l’annonce.', false);
   const old = (await contentCfgGet("site_popup")) || {};
   const val = {
     actif: document.getElementById("pop-actif").checked,
@@ -5508,9 +5516,10 @@ async function savePopup(){
     image_credit: document.getElementById("pop-image-credit").value.trim(),
     id: document.getElementById("pop-reset").checked || !old.id ? String(Date.now()) : old.id
   };
+  if (val.debut && val.fin && val.debut > val.fin) return contentRes('pop-result', 'La fin doit être après le début.', false);
   const { error } = await contentCfgSet("site_popup", val);
   if (error) return contentRes("pop-result", "Erreur : " + error.message, false);
-  contentRes("pop-result", "Pop-up enregistré.", true);
+  contentRes("pop-result", "Annonce enregistrée. Elle s’affiche sur le site aux dates indiquées, une fois par visiteur.", true);
   logAction("site_public_popup", "", "a mis à jour le pop-up du site public");
 }
 
@@ -5547,13 +5556,23 @@ async function saveDiscord(){
   logAction("site_public_discord", "", "a mis à jour le widget Discord du site public");
 }
 
+let reglementSections=[];
+async function loadReglementEditor(config){
+  const el=document.getElementById('rg-sections');
+  try {const response=await fetch('reglement-default.json');if(!response.ok)throw new Error('Lecture impossible');reglementSections=await response.json();
+    const overrides=config && config.sections || {};
+    el.innerHTML=reglementSections.map(x=>`<div class="field"><label for="rg-section-${escHtml(x.id)}">${escHtml(x.title)}</label><textarea id="rg-section-${escHtml(x.id)}" rows="4" style="width:100%">${escHtml(Object.prototype.hasOwnProperty.call(overrides,x.id)?overrides[x.id]:x.items.join('\n'))}</textarea></div>`).join('');
+  }catch(e){reglementSections=[];el.textContent='Impossible de charger les articles. Réessayez avant de publier.';}
+}
 async function saveReglementConfig(){
   if (!canManagePublicContent()) return toast("Accès non autorisé");
   const version = document.getElementById("rg-version").value.trim().slice(0, 40);
   const introduction = document.getElementById("rg-introduction").value.trim().slice(0, 240);
-  const { error } = await contentCfgSet("site_reglement", { version, introduction });
+  if (!reglementSections.length) return contentRes("rg-result", "Les articles ne sont pas chargés.", false);
+  const sections={};for(const x of reglementSections){const text=document.getElementById('rg-section-'+x.id).value.trim();if(!text)return contentRes('rg-result','Un article est vide : '+x.title,false);if(text.length>10000)return contentRes('rg-result','Article trop long : '+x.title,false);if(text!==x.items.join('\n'))sections[x.id]=text;}
+  const { error } = await contentCfgSet("site_reglement", { version, introduction, sections });
   if (error) return contentRes("rg-result", "Erreur : " + error.message, false);
-  contentRes("rg-result", "Bandeau du règlement enregistré.", true);
+  contentRes("rg-result", "Règlement enregistré et publié.", true);
   logAction("site_public_reglement", "", "a mis à jour le bandeau du règlement public");
 }
 

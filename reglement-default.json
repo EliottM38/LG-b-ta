@@ -1,0 +1,126 @@
+[
+  {
+    "id": "a",
+    "title": "Les forfaits",
+    "items": [
+      "Chaque membre relève du forfait Standard ou Ultimate, selon son niveau et les conditions d’adhésion.",
+      "Après une modification, une nouvelle demande de forfait est possible 3 mois plus tard.",
+      "Les factures sont envoyées le 5 de chaque mois et doivent être réglées avant le 5 du mois suivant, quel que soit le forfait. Tout impayé entraîne une amende de 10 000 €.",
+      "En cas de difficultés financières justifiées, le staff peut exceptionnellement reporter une facture, dans la limite de 2 mois."
+    ]
+  },
+  {
+    "id": "b",
+    "title": "La location",
+    "items": [
+      "La durée maximale d’un contrat est de 16 semaines, soit 4 mois.",
+      "En cas de perte du véhicule, le membre règle le prix du véhicule neuf et celui de toutes ses options. Le changement de numéro de parc entraîne une amende de 5 000 €.",
+      "La facture doit être réglée avant la fin de la location ; un impayé peut entraîner une amende de 10 000 €.",
+      "Les options sont interdites sur un véhicule loué : 20 000 € d’amende par option. Le véhicule doit être rendu propre à 80 % minimum, sans panne et sans contrat publicitaire actif.",
+      "En cas de non-respect, s’ajoutent selon le cas 5 000 € et le prix de la panne, ou 1 500 € par véhicule et par jour de publicité restant.",
+      "Les tarifs indicatifs sont disponibles sur la page Pôle Location et peuvent évoluer selon la saison ou les événements de l’Alliance."
+    ]
+  },
+  {
+    "id": "b1",
+    "title": "Entretien des véhicules de location",
+    "items": [
+      "En cas de panne ou de contrôle technique expiré, le membre contacte le staff via le formulaire S.A.L. L’Alliance prend alors en charge l’intervention et peut fournir un véhicule de dépannage, sauf panne de moins de 2 jours.",
+      "Une révision, réparation ou un contrôle technique effectué sans passer par l’Alliance ne peut pas être remboursé."
+    ]
+  },
+  {
+    "id": "c",
+    "title": "Remboursement des actions véhicules",
+    "items": [
+      "Toute demande de remboursement pour une rénovation, une révision ou un contrôle technique doit être envoyée dans un délai maximum d’un mois / 30 jours après l’envoi du véhicule aux ateliers.",
+      "L’identifiant du véhicule doit obligatoirement figurer dans la demande."
+    ]
+  },
+  {
+    "id": "d",
+    "title": "Contenu et image de l’Alliance",
+    "items": [
+      "L’usage d’un logo, d’une image ou de tout autre élément relevant de la propriété de l’Alliance est interdit sans validation préalable du staff.",
+      "À défaut, une amende de 50 000 € peut être appliquée."
+    ]
+  },
+  {
+    "id": "e",
+    "title": "Clause de confidentialité",
+    "items": [
+      "Aucun membre ne peut divulguer une information confidentielle ni faire de publicité pour l’Alliance sans autorisation du staff.",
+      "Selon la gravité, une sanction de 5 000 à 50 000 € ou une exclusion peut être prononcée.",
+      "Il est interdit d’inviter une personne extérieure sur le Discord de l’Alliance."
+    ]
+  },
+  {
+    "id": "f",
+    "title": "Communication de l’Alliance",
+    "items": [
+      "L’Alliance communique via les serveurs Discord de Transport Manager et de Lutèce Group, le forum, la messagerie du jeu et son blog.",
+      "Le Discord de l’Alliance est réservé à ses membres, sauf invitation du staff. Les propos diffamatoires, discriminatoires, racistes, sexistes ou à caractère sexuel entraînent un bannissement, une exclusion et un signalement à Transport Manager.",
+      "Le forum sert à consulter l’espace membre, poser des questions et suivre les actualités. N’y publiez pas d’information confidentielle ni de message dans le sujet d’un autre membre.",
+      "Un message ou un sujet non autorisé peut entraîner respectivement une amende de 5 000 € ou 10 000 €."
+    ]
+  },
+  {
+    "id": "g",
+    "title": "Mise à disposition des ateliers",
+    "items": [
+      "Les ateliers inoccupés peuvent être mis à disposition sur demande via le formulaire prévu.",
+      "Le forfait Ultimate couvre les pannes jusqu’à 15 000 € par mois.",
+      "Un véhicule de remplacement est fourni selon le stock disponible : à partir de 7 jours de panne pour le forfait Standard, et de 2 jours pour le forfait Ultimate."
+    ]
+  },
+  {
+    "id": "h",
+    "title": "Achats groupés proposés par l’Alliance",
+    "items": [
+      "Un achat lancé en concession ne peut pas être annulé, sauf départ du jeu ou RAZ. Une indemnité de 20 % du prix total est alors prélevée.",
+      "Une réservation peut être annulée à la demande du membre ; aucune limite de participation n’est fixée.",
+      "Les options ne sont pas négociables. La facture est due sous 30 jours, puis majorée de 25 % par mois de retard. Après 4 pénalités, elle est soldée par prélèvement forcé."
+    ]
+  },
+  {
+    "id": "i",
+    "title": "Achats groupés proposés par les membres",
+    "items": [
+      "Le changement de niveau doit dater de moins d’un mois. La proposition comprend plus de 10 véhicules et la précédente doit dater de plus de 3 mois.",
+      "Les véhicules demandés disposent au minimum de l’accessibilité et de la climatisation intégrales, sans publicité ni radio sauf accord de tous les acquéreurs.",
+      "Les membres disposent d’une semaine pour participer après la publication de l’offre dans le sujet dédié."
+    ]
+  },
+  {
+    "id": "j",
+    "title": "Recrutement de nouveaux membres",
+    "items": [
+      "Un nouvel arrivant doit justifier d’au moins 1 mois d’ancienneté dans le jeu et d’un solde bancaire d’au moins 200 000 €.",
+      "Plus de deux RAZ peut entraîner un refus, étudié au cas par cas."
+    ]
+  },
+  {
+    "id": "k",
+    "title": "Départ de l’Alliance",
+    "items": [
+      "En cas de départ en cours de mois, les cotisations et le chiffre d’affaires sont prélevés au prorata des jours effectués.",
+      "Le départ doit être signalé à la direction par la messagerie du jeu. La date retenue est celle du message de démission, augmentée d’un préavis de 5 jours."
+    ]
+  },
+  {
+    "id": "l",
+    "title": "Traitement des demandes",
+    "items": [
+      "L’Alliance s’engage à traiter les demandes sous 48 h, sauf annonce exceptionnelle du staff précisant d’autres dates.",
+      "Chaque demande traitée est notifiée dans l’espace membre du demandeur."
+    ]
+  },
+  {
+    "id": "m",
+    "title": "Utilisation des données de chaque membre",
+    "items": [
+      "L’adhésion implique l’acceptation du traitement des données dans l’outil de gestion externe à Transport Manager.",
+      "Ces données servent exclusivement au suivi des locations et demandes des membres. Elles ne sont transmises à aucun autre destinataire."
+    ]
+  }
+]
