@@ -1334,17 +1334,24 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
         <div class="pdf-stitle">Parc manuel</div>
         <p>Les véhicules ne sont publiés que lorsque la case « Publier » est cochée. Les photos sont associées au modèle.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0"><label>Catégorie <select id="pub-manual-filter" onchange="renderPubManualParc()"><option value="">Toutes</option><option>Minibus</option><option>Midibus</option><option>Standards</option><option>Articulés</option><option>BHNS</option><option>LE &amp; Cars</option></select></label><input id="pub-manual-search" placeholder="N° de parc, marque ou modèle" oninput="renderPubManualParc()"></div>
-        <div id="pub-manual-list"></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0"><label>Disponibilité<select id="pub-bulk-status"><option value="">Ne pas modifier</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select></label><label>Retour prévu<input id="pub-bulk-return" type="date"></label><label><input id="pub-bulk-clear-return" type="checkbox"> Effacer la date de retour</label><button class="btn btn-primary" type="button" onclick="savePubBulk()">Modifier la sélection</button><span id="pub-bulk-result" role="status"></span></div>
-        <details id="pub-manual-editor"><summary id="pub-manual-heading">Ajouter un véhicule</summary>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><select id="pub-manual-status-filter" onchange="renderPubManualParc()" aria-label="Filtrer par disponibilité"><option value="">Toutes les disponibilités</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select><select id="pub-manual-published-filter" onchange="renderPubManualParc()" aria-label="Filtrer par publication"><option value="">Tous les véhicules</option><option value="yes">Publiés</option><option value="no">Masqués</option></select></div>
+        <p>Pour changer l’ordre du site, cochez les véhicules à déplacer, choisissez leur destination puis enregistrez. Les véhicules d’un même modèle restent regroupés sur le site.</p>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><label>Déplacer avant <select id="pub-order-target"><option value="">La fin de la liste</option></select></label><button class="btn" type="button" onclick="movePubSelection()">Déplacer la sélection</button><button class="btn btn-primary" type="button" onclick="savePubOrder()">Enregistrer l’ordre</button><span id="pub-order-result" role="status"></span></div>
+        <div id="pub-manual-list"></div><div class="pdf-stitle" style="margin-top:16px">Changer la disponibilité des véhicules cochés</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0"><label>Disponibilité<select id="pub-bulk-status"><option value="">Ne pas modifier</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select></label><label>Retour prévu<input id="pub-bulk-return" type="date"></label><label><input id="pub-bulk-clear-return" type="checkbox"> Effacer la date de retour</label><button class="btn btn-primary" type="button" onclick="savePubBulk()">Appliquer aux véhicules cochés</button><span id="pub-bulk-result" role="status"></span></div>
+        <details id="pub-manual-editor"><summary id="pub-manual-heading">Ajouter un véhicule</summary><p>Renseignez le modèle et les caractéristiques communes. Pour changer seulement la disponibilité, cochez les véhicules dans la liste ci-dessus.</p>
           <div id="pub-batch-controls" style="margin-top:14px"><div class="field"><label for="pub-manual-count">Nombre de véhicules</label><input id="pub-manual-count" type="number" min="1" max="100" value="1" oninput="updatePubBatchMode()"></div><p style="font-size:13px;color:var(--text-sec)">Les caractéristiques ci-dessous s’appliquent à tous les véhicules. Vous pourrez ensuite modifier chaque fiche séparément.</p><div class="field" id="pub-batch-refs-wrap" style="display:none"><label for="pub-batch-refs">Numéros de parc : un par ligne *</label><textarea id="pub-batch-refs" style="width:100%;resize:vertical" rows="6" placeholder="1001&#10;1002&#10;1003"></textarea><small id="pub-batch-hint" aria-live="polite"></small></div></div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px">
-            <div class="field" id="pub-single-ref-wrap"><label>N° de parc *</label><input id="pub-manual-ref" maxlength="80"></div>
+          <div class="pdf-stitle" style="margin-top:18px">Identifier le véhicule</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">            <div class="field" id="pub-single-ref-wrap"><label>N° de parc *</label><input id="pub-manual-ref" maxlength="80"></div>
             <div class="field"><label>Marque *</label><input id="pub-manual-marque" maxlength="100"></div>
             <div class="field"><label>Modèle *</label><input id="pub-manual-modele" maxlength="100"></div>
             <div class="field"><label>Catégorie *</label><select id="pub-manual-categorie"><option>Minibus</option><option>Midibus</option><option>Standards</option><option>Articulés</option><option>BHNS</option><option>LE &amp; Cars</option></select></div>
-            <div class="field"><label>Disponibilité *</label><select id="pub-manual-statut"><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select></div>
+</div>
+          <div class="pdf-stitle" style="margin-top:18px">Disponibilité et état</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">            <div class="field"><label>Disponibilité *</label><select id="pub-manual-statut"><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select></div>
             <div class="field"><label>Retour prévu</label><input id="pub-manual-retour" type="date"></div>
-            <div class="field"><label>Motorisation</label><input id="pub-manual-moteur" maxlength="100"></div>
+            <div class="field"><label>État technique (%)</label><input id="pub-manual-etat_tech" type="number" min="0" max="100"></div>
+            <div class="field"><label>État intérieur (%)</label><input id="pub-manual-etat_int" type="number" min="0" max="100"></div>
+
+          </div>
+          <details style="margin:16px 0"><summary>Caractéristiques du modèle</summary><p>Ces informations seront affichées en haut de la fiche du modèle.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">            <div class="field"><label>Motorisation</label><input id="pub-manual-moteur" maxlength="100"></div>
             <div class="field"><label>Année</label><input id="pub-manual-annee" maxlength="4" inputmode="numeric"></div>
             <div class="field"><label>Places</label><input id="pub-manual-places" maxlength="30"></div>
             <div class="field"><label>Portes</label><input id="pub-manual-portes" maxlength="30"></div>
@@ -1352,10 +1359,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
             <div class="field"><label>Accessibilité</label><input id="pub-manual-accessibilite" maxlength="200"></div>
             <div class="field"><label>Options</label><input id="pub-manual-options" maxlength="500"></div>
             <div class="field"><label>Consommation</label><input id="pub-manual-conso" maxlength="100"></div>
-            <div class="field"><label>État technique (%)</label><input id="pub-manual-etat_tech" type="number" min="0" max="100"></div>
-            <div class="field"><label>État intérieur (%)</label><input id="pub-manual-etat_int" type="number" min="0" max="100"></div>
-
-          </div>
+</div></details>
           <label><input type="checkbox" id="pub-manual-publie"> Publier sur le site public</label>
           <div><button class="btn btn-primary" id="pub-manual-save" type="button" onclick="savePubManualVehicle()">Enregistrer</button> <button class="btn" type="button" onclick="resetPubManualVehicle()">Nouveau</button> <span id="pub-manual-result"></span></div>
         </details>
@@ -5019,21 +5023,35 @@ async function loadPublicSiteCard(){
   }
 }
 
-let pubManualVehicles = [], pubManualEditing = null;
+let pubManualVehicles = [], pubManualEditing = null, pubManualOrder = null, pubOrderDirty = false;
+function visiblePubManual(v){const cat=document.getElementById('pub-manual-filter').value,q=pubNorm(document.getElementById('pub-manual-search').value),status=document.getElementById('pub-manual-status-filter').value,pub=document.getElementById('pub-manual-published-filter').value;return (!cat||v.categorie===cat)&&(!q||pubNorm([v.ref,v.marque,v.modele,v.moteur].join(' ')).includes(q))&&(!status||v.statut===status)&&(!pub||(pub==='yes')===!!v.publie);}
 function pubManualResult(message, ok){ const el = document.getElementById('pub-manual-result'); if(el){el.textContent = message; el.style.color = ok ? '#166534' : '#991b1b';} }
 const manualFields = ['ref','marque','modele','categorie','statut','retour','moteur','annee','places','portes','clim','accessibilite','options','conso','etat_tech','etat_int'];
 const pubSelected = new Set();
 function renderPubManualParc(){
   const el=document.getElementById('pub-manual-list');
-  const cat=document.getElementById('pub-manual-filter').value;
-  const q=pubNorm(document.getElementById('pub-manual-search').value);
-  const rows=pubManualVehicles.map((v,i)=>({v,i})).filter(({v})=>(!cat||v.categorie===cat)&&(!q||pubNorm([v.ref,v.marque,v.modele].join(' ')).includes(q)));
+  const rows=pubManualVehicles.map((v,i)=>({v,i})).filter(({v})=>visiblePubManual(v));
+  const target=document.getElementById('pub-order-target'), previous=target.value; target.innerHTML='<option value="">La fin de la liste</option>'+pubManualVehicles.map(v=>`<option value="${escHtml(v.id)}">${escHtml(v.ref)} — ${escHtml(v.marque)} ${escHtml(v.modele)}</option>`).join(''); target.value=previous;
   if(!rows.length){el.innerHTML='<div class="empty">Aucun véhicule dans cette sélection.</div>';return;}
   const all=rows.every(({v})=>pubSelected.has(v.id));
   el.innerHTML=`<label><input type="checkbox" ${all?'checked':''} onchange="selectPubVisible(this.checked)"> Sélectionner les ${rows.length} véhicules affichés</label><p>${pubSelected.size} véhicule(s) sélectionné(s)</p>`+rows.map(({v,i})=>`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--border-light)"><label><input type="checkbox" ${pubSelected.has(v.id)?'checked':''} onchange="selectPubVehicle(${i},this.checked)"> <b>${escHtml(v.ref)}</b></label><span>${escHtml(v.marque)} ${escHtml(v.modele)}</span><span>${escHtml(v.statut)}${v.retour?' · Retour : '+escHtml(v.retour):''} · ${v.publie?'Publié':'Masqué'}</span><button class="btn btn-sm" type="button" onclick="editPubManualVehicle(${i})">Modifier</button><button class="btn btn-sm btn-danger" type="button" onclick="deletePubManualVehicle(${i})">Supprimer</button></div>`).join('');
 }
 function selectPubVehicle(i,on){const v=pubManualVehicles[i];if(!v)return;on?pubSelected.add(v.id):pubSelected.delete(v.id);renderPubManualParc();}
-function selectPubVisible(on){const cat=document.getElementById('pub-manual-filter').value,q=pubNorm(document.getElementById('pub-manual-search').value);pubManualVehicles.filter(v=>(!cat||v.categorie===cat)&&(!q||pubNorm([v.ref,v.marque,v.modele].join(' ')).includes(q))).forEach(v=>on?pubSelected.add(v.id):pubSelected.delete(v.id));renderPubManualParc();}
+function selectPubVisible(on){pubManualVehicles.filter(visiblePubManual).forEach(v=>on?pubSelected.add(v.id):pubSelected.delete(v.id));renderPubManualParc();}
+function movePubSelection(){
+  const out=document.getElementById('pub-order-result'),ids=pubManualVehicles.filter(v=>pubSelected.has(v.id));
+  if(!ids.length){out.textContent='Cochez les véhicules à déplacer.';return;}
+  const target=document.getElementById('pub-order-target').value;
+  if(target && pubSelected.has(target)){out.textContent='Choisissez une destination hors de la sélection.';return;}
+  const rest=pubManualVehicles.filter(v=>!pubSelected.has(v.id));let index=target?rest.findIndex(v=>v.id===target):rest.length;
+  if(index<0){out.textContent='Destination introuvable.';return;}rest.splice(index,0,...ids);pubManualVehicles=rest;pubManualOrder=rest.map(v=>v.id);pubOrderDirty=true;
+  renderPubManualParc();out.textContent='Ordre modifié. Cliquez sur « Enregistrer l’ordre » pour le publier.';
+}
+async function savePubOrder(){
+  if(!canManagePublicSite())return toast('Accès non autorisé');const out=document.getElementById('pub-order-result');
+  if(!pubOrderDirty){out.textContent='Déplacez d’abord des véhicules.';return;}
+  try{await siteConfigSet('parc_ordre',pubManualOrder);pubOrderDirty=false;out.textContent='Ordre enregistré pour le site public.';}catch(e){out.textContent='Enregistrement impossible : '+e.message;}
+}
 async function savePubBulk(){
   if(!canManagePublicSite())return toast('Accès non autorisé');
   const out=document.getElementById('pub-bulk-result'),ids=[...pubSelected],status=document.getElementById('pub-bulk-status').value,date=document.getElementById('pub-bulk-return').value,clear=document.getElementById('pub-bulk-clear-return').checked;
@@ -5046,7 +5064,9 @@ async function savePubBulk(){
 async function loadPubManualParc(){
   const {data,error} = await sb.from('parc_vehicules').select('*').order('ref');
   if(error) { pubManualResult('Chargement impossible : ' + error.message, false); return; }
-  pubManualVehicles = data || []; renderPubManualParc();
+  if(pubManualOrder===null) {try {const saved=await siteConfigGet('parc_ordre');pubManualOrder=Array.isArray(saved)?saved:[];}catch(e){pubManualResult('Chargement de l’ordre impossible : '+e.message,false);return;}}
+  const positions=new Map(pubManualOrder.map((id,i)=>[id,i]));
+  pubManualVehicles=(data||[]).sort((a,b)=>(positions.get(a.id)??Infinity)-(positions.get(b.id)??Infinity)||String(a.ref).localeCompare(String(b.ref),'fr',{numeric:true}));renderPubManualParc();
 }
 function updatePubBatchMode(){
   const count = Number(document.getElementById('pub-manual-count').value);

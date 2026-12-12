@@ -9,3 +9,9 @@ Dans l’espace de gestion, ouvrez la rubrique du site public.
 - **Modifier les pages du site** : choisissez la page, puis renseignez son titre, son introduction et sa description pour les moteurs de recherche. Les autres textes des pages ne sont pas encore modifiables depuis cet écran.
 
 Les états technique et intérieur des véhicules publiés sont visibles sur leur fiche publique. Le kilométrage n’est ni demandé dans le formulaire ni exposé sur le site ; les anciennes valeurs éventuellement enregistrées ne sont pas supprimées.
+
+## Ordre du parc
+
+Dans **Parc manuel**, cochez les véhicules à déplacer. Dans **Déplacer avant**, choisissez le véhicule devant lequel les placer, ou « La fin de la liste ». Cliquez sur **Déplacer la sélection**, puis sur **Enregistrer l’ordre**. La sélection conserve son ordre relatif et peut rester active entre plusieurs filtres. Les fiches masquées ne deviennent pas publiques.
+
+Sur le catalogue, les véhicules restent regroupés par modèle : l’ordre des modèles suit la position du premier véhicule de chaque modèle. Sur la fiche d’un modèle, ses véhicules suivent l’ordre choisi. Les visiteurs peuvent sélectionner un autre tri dans le catalogue.

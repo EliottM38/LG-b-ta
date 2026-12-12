@@ -4,7 +4,7 @@ const CONTENT_KEYS = new Set([
   'site_home', 'site_publication', 'site_studio_draft', 'site_history'
 ]);
 const PRESIDENT_KEYS = new Set(['site_links', 'parc_sheet_urls']);
-const PARC_KEYS = new Set(['parc_categories', 'parc_manual', 'parc_overrides']);
+const PARC_KEYS = new Set(['parc_categories', 'parc_manual', 'parc_overrides', 'parc_ordre']);
 
 async function staffFor(req) {
   const { SUPABASE_URL } = process.env;
@@ -44,6 +44,7 @@ export default async function handler(req, res) {
       res.setHeader('Cache-Control', 'no-store'); res.status(200).json({ value }); return;
     }
     const value = req.body?.value;
+    if (key === 'parc_ordre' && (!Array.isArray(value) || value.length > 10000 || value.some(id => typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) || new Set(value).size !== value.length)) { res.status(400).json({ error: 'Ordre du parc invalide' }); return; }
     const r = await fetch(ctx.base + '/rest/v1/app_config?on_conflict=key', { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key, value: JSON.stringify(value) }) });
     if (!r.ok) throw new Error('Écriture impossible');
     res.status(204).end();
