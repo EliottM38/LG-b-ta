@@ -1339,7 +1339,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><label>Déplacer avant <select id="pub-order-target"><option value="">La fin de la liste</option></select></label><button class="btn" type="button" onclick="movePubSelection()">Déplacer la sélection</button><button class="btn btn-primary" type="button" onclick="savePubOrder()">Enregistrer l’ordre</button><span id="pub-order-result" role="status"></span></div>
         <div id="pub-manual-list"></div><div class="pdf-stitle" style="margin-top:16px">Changer la disponibilité des véhicules cochés</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0"><label>Disponibilité<select id="pub-bulk-status"><option value="">Ne pas modifier</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select></label><label>Retour prévu<input id="pub-bulk-return" type="date"></label><label><input id="pub-bulk-clear-return" type="checkbox"> Effacer la date de retour</label><button class="btn btn-primary" type="button" onclick="savePubBulk()">Appliquer aux véhicules cochés</button><span id="pub-bulk-result" role="status"></span></div>
         <details id="pub-manual-editor"><summary id="pub-manual-heading">Ajouter un véhicule</summary><p>Renseignez le modèle et les caractéristiques communes. Pour changer seulement la disponibilité, cochez les véhicules dans la liste ci-dessus.</p>
-          <div id="pub-batch-controls" style="margin-top:14px"><div class="field"><label for="pub-manual-count">Nombre de véhicules</label><input id="pub-manual-count" type="number" min="1" max="100" value="1" oninput="updatePubBatchMode()"></div><p style="font-size:13px;color:var(--text-sec)">Les caractéristiques ci-dessous s’appliquent à tous les véhicules. Vous pourrez ensuite modifier chaque fiche séparément.</p><div class="field" id="pub-batch-refs-wrap" style="display:none"><label for="pub-batch-refs">Numéros de parc : un par ligne *</label><textarea id="pub-batch-refs" style="width:100%;resize:vertical" rows="6" placeholder="1001&#10;1002&#10;1003"></textarea><small id="pub-batch-hint" aria-live="polite"></small></div></div>
+          <div id="pub-batch-controls" style="margin-top:14px"><div class="field"><label for="pub-manual-count">Nombre de véhicules</label><input id="pub-manual-count" type="number" min="1" max="100" value="1" oninput="updatePubBatchMode()"></div><p style="font-size:13px;color:var(--text-sec)">Les caractéristiques s’appliquent à toute la série. Pour une autre année, ajoutez une nouvelle série avec cette année.</p><div class="field" id="pub-batch-refs-wrap" style="display:none"><label for="pub-batch-refs">Numéros de parc : un par ligne *</label><textarea id="pub-batch-refs" style="width:100%;resize:vertical" rows="6" placeholder="1001&#10;1002&#10;1003"></textarea><small id="pub-batch-hint" aria-live="polite"></small></div></div>
           <div class="pdf-stitle" style="margin-top:18px">Identifier le véhicule</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">            <div class="field" id="pub-single-ref-wrap"><label>N° de parc *</label><input id="pub-manual-ref" maxlength="80"></div>
             <div class="field"><label>Marque *</label><input id="pub-manual-marque" maxlength="100"></div>
             <div class="field"><label>Modèle *</label><input id="pub-manual-modele" maxlength="100"></div>
@@ -5066,7 +5066,18 @@ async function loadPubManualParc(){
   if(error) { pubManualResult('Chargement impossible : ' + error.message, false); return; }
   if(pubManualOrder===null) {try {const saved=await siteConfigGet('parc_ordre');pubManualOrder=Array.isArray(saved)?saved:[];}catch(e){pubManualResult('Chargement de l’ordre impossible : '+e.message,false);return;}}
   const positions=new Map(pubManualOrder.map((id,i)=>[id,i]));
-  pubManualVehicles=(data||[]).sort((a,b)=>(positions.get(a.id)??Infinity)-(positions.get(b.id)??Infinity)||String(a.ref).localeCompare(String(b.ref),'fr',{numeric:true}));renderPubManualParc();
+  const byRef=(a,b)=>String(a.ref).localeCompare(String(b.ref),'fr',{numeric:true});
+  const rows=data||[];
+  if(positions.size){
+    const ranked=rows.filter(v=>positions.has(v.id)).sort((a,b)=>positions.get(a.id)-positions.get(b.id));
+    for(const v of rows.filter(v=>!positions.has(v.id)).sort(byRef)){
+      const same=ranked.map((item,i)=>pubCle(item.marque,item.modele)===pubCle(v.marque,v.modele)?i:-1).filter(i=>i>=0);
+      if(!same.length){ranked.push(v);continue;}
+      const before=same.find(i=>byRef(v,ranked[i])<0);ranked.splice(before===undefined?same[same.length-1]+1:before,0,v);
+    }
+    pubManualVehicles=ranked;
+  }else pubManualVehicles=rows.sort(byRef);
+  renderPubManualParc();
 }
 function updatePubBatchMode(){
   const count = Number(document.getElementById('pub-manual-count').value);

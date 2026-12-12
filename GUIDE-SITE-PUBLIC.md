@@ -15,3 +15,5 @@ Les états technique et intérieur des véhicules publiés sont visibles sur leu
 Dans **Parc manuel**, cochez les véhicules à déplacer. Dans **Déplacer avant**, choisissez le véhicule devant lequel les placer, ou « La fin de la liste ». Cliquez sur **Déplacer la sélection**, puis sur **Enregistrer l’ordre**. La sélection conserve son ordre relatif et peut rester active entre plusieurs filtres. Les fiches masquées ne deviennent pas publiques.
 
 Sur le catalogue, les véhicules restent regroupés par modèle : l’ordre des modèles suit la position du premier véhicule de chaque modèle. Sur la fiche d’un modèle, ses véhicules suivent l’ordre choisi. Les visiteurs peuvent sélectionner un autre tri dans le catalogue.
+
+Pour des véhicules d'années différentes, ajoutez une série par année en indiquant les numéros de parc de chacune. Les nouveaux véhicules d'un modèle sont placés par numéro parmi ceux déjà classés ; l'ordre personnalisé existant n'est pas réorganisé. La fiche publique montre l'année en face de chaque numéro.
