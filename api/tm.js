@@ -3,10 +3,10 @@ const STAFF_ROLES = new Set(['president', 'vice_president', 'gestionnaire_parc']
 function safeEndpoint(raw) {
   try {
     const u = new URL(String(raw || ''), 'https://tm.invalid');
-    const allowed = new Set(['/api/v1/membres_alliance', '/api/v1/vehicules', '/api/v2/vehicules', '/api/v1/compta', '/api/v1/salaries']);
+    const allowed = new Set(['/api/v1/membres_alliance', '/api/v1/vehicules', '/api/v1/compta', '/api/v1/salaries']);
     if (!allowed.has(u.pathname)) return '';
     const limit = Math.min(1000, Math.max(1, Number(u.searchParams.get('limit') || 1000)));
-    if (u.pathname === '/api/v1/vehicules' || u.pathname === '/api/v2/vehicules') {
+    if (u.pathname === '/api/v1/vehicules') {
       const parc = u.searchParams.get('parc');
       if (!['global', 'location'].includes(parc)) return '';
       return `${u.pathname}?parc=${parc}&limit=${limit}`;
