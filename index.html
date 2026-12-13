@@ -1332,6 +1332,11 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
 
       <div style="margin-top:24px;border-top:1px solid var(--border-light);padding-top:18px">
         <div class="pdf-stitle">Parc manuel</div>
+        <details id="tm-import-once" style="border:1px solid var(--border);padding:14px;border-radius:10px;margin:12px 0"><summary>Import ponctuel Transport Manager</summary>
+          <p>Cette opération lit le parc de location une seule fois dans cette page. Les champs sont à vérifier avant l’import ; les véhicules déjà présents ne seront pas écrasés.</p>
+          <button type="button" class="btn btn-primary" id="tm-once-read" onclick="tmOnceRead()">Lire les véhicules une fois</button><div id="tm-once-status" role="status" style="margin:10px 0"></div>
+          <div id="tm-once-mapping" hidden><p>Vérifiez les correspondances et les catégories. Les informations absentes restent vides.</p><div id="tm-once-fields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div><div id="tm-once-categories"></div><label>Disponibilité par défaut si non reconnue <select id="tm-once-default-status"><option value="">À choisir</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select></label><div style="margin:12px 0"><label><input id="tm-once-published" type="checkbox"> Publier les nouvelles fiches sur le site public</label></div><button type="button" class="btn" onclick="tmOncePreview()">Vérifier l’import</button><div id="tm-once-preview" style="margin:10px 0"></div><button type="button" class="btn btn-primary" id="tm-once-commit" onclick="tmOnceCommit()" disabled>Importer les nouvelles fiches</button></div>
+        </details>
         <p>Choisissez un modèle pour voir ses véhicules. Vous pouvez les filtrer, les modifier ou en sélectionner plusieurs.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0"><label>Catégorie <select id="pub-manual-filter" onchange="renderPubManualParc()"><option value="">Toutes</option><option>Minibus</option><option>Midibus</option><option>Standards</option><option>Articulés</option><option>BHNS</option><option>LE &amp; Cars</option></select></label><input id="pub-manual-search" placeholder="N° de parc, marque ou modèle" oninput="renderPubManualParc()"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><select id="pub-manual-status-filter" onchange="renderPubManualParc()" aria-label="Filtrer par disponibilité"><option value="">Toutes les disponibilités</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select><select id="pub-manual-published-filter" onchange="renderPubManualParc()" aria-label="Filtrer par publication"><option value="">Tous les véhicules</option><option value="yes">Publiés</option><option value="no">Masqués</option></select></div>
@@ -6400,5 +6405,6 @@ if (window._supabaseReady) window._startInit();
   document.head.appendChild(s);
 })();
 </script>
+<script src="/tm-import-once.js"></script>
 </body>
 </html>
