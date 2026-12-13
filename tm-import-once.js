@@ -23,7 +23,8 @@
   const keyName=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   function entries(obj,prefix='',depth=0){if(!obj||typeof obj!=='object'||Array.isArray(obj)||depth>2)return [];return Object.entries(obj).flatMap(([k,v])=>{const path=prefix?prefix+'.'+k:k;return v && typeof v==='object'&&!Array.isArray(v)?entries(v,path,depth+1):[[path,v]];});}
   function value(obj,path){return path?path.split('.').reduce((v,k)=>v==null?undefined:v[k],obj):undefined;}
-  function findRows(data, depth=0){if(Array.isArray(data))return data;if(!data||typeof data!=='object'||depth>2)return null;for(const key of ['data','vehicules','vehicles','results','items']){const result=findRows(data[key],depth+1);if(result)return result;}return null;}
+  function findRows(data, depth=0){if(Array.isArray(data))return data;if(!data||typeof data!=='object'||depth>3)return null;let empty=null;for(const key of ['data','vehicules','vehicles','results','items']){const result=findRows(data[key],depth+1);if(result?.length)return result;if(result)empty=result;}return empty;}
+  function responseShape(data, depth=0){if(Array.isArray(data))return `tableau (${data.length})`;if(!data||typeof data!=='object'||depth>2)return typeof data;return '{'+Object.keys(data).slice(0,20).map(k=>`${k}: ${responseShape(data[k],depth+1)}`).join(', ')+'}';}
   function categoryRows(){
     if(!rows)return; draft=null;$id('tm-once-commit').disabled=true;
     const path=$id('tm-once-field-categorie').value;
@@ -39,7 +40,8 @@
       const response=await tmFetch('/api/v1/vehicules?parc=global&limit=1000');
       if(!response.ok)throw new Error('Lecture impossible (HTTP '+response.status+').');
       const data=await response.json();const list=findRows(data);
-      if(!list||list.some(r=>!r||typeof r!=='object'||Array.isArray(r)))throw new Error('Format de réponse non reconnu : aucun import effectué.');
+      if(!list||list.some(r=>!r||typeof r!=='object'||Array.isArray(r)))throw new Error('Format de réponse non reconnu : aucun import effectué. Structure : '+responseShape(data));
+      if(!list.length)throw new Error('Aucun véhicule trouvé. Structure de la réponse : '+responseShape(data));
       const total=Number(data.total ?? data.total_count ?? data.meta?.total ?? data.pagination?.total);
       if(list.length>=1000||data.has_more===true||data.pagination?.has_more===true||(Number.isFinite(total)&&total>list.length))throw new Error('Réponse potentiellement incomplète : aucun import effectué.');
       rows=list;const keys=[...new Set(list.flatMap(r=>entries(r).map(([k])=>k)))].sort();
