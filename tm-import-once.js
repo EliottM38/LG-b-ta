@@ -6,14 +6,14 @@
     ['ref','Numéro de parc',true,['numero_parc','num_parc','numparc','numero','ref']],
     ['marque','Marque',true,['marque','constructeur','manufacturer']],
     ['modele','Modèle',true,['modele','model','nom_modele']],
-    ['categorie','Catégorie',true,['categorie','category','type']],
+    ['categorie','Catégorie',true,['gabarit','categorie','category','type']],
     ['moteur','Motorisation',false,['motorisation','moteur','energie']],
     ['annee','Année de mise en service',false,['annee','annee_mise_en_service','date_mise_en_service','mise_en_service']],
-    ['places','Places',false,['places','nb_places']], ['portes','Portes',false,['portes','nb_portes']],
+    ['places','Places',false,['places','nb_places']], ['portes','Portes',false,['nombre','portes','nb_portes']],
     ['clim','Climatisation / ventilation',false,['clim','climatisation']],
     ['accessibilite','Accessibilité',false,['accessibilite']], ['options','Options',false,['options']],
     ['conso','Consommation',false,['conso','consommation']], ['statut','Disponibilité',false,['statut','disponibilite']],
-    ['retour','Date de retour',false,['retour','date_retour']], ['etat_tech','État technique',false,['etat_tech','etat_technique']], ['etat_int','État intérieur',false,['etat_int','etat_interieur']]
+    ['retour','Date de retour',false,['fin_location','retour','date_retour']], ['etat_tech','État technique',false,['technique','etat_tech','etat_technique']], ['etat_int','État intérieur',false,['interieur','etat_int','etat_interieur']]
   ];
   const categories=['Minibus','Midibus','Standards','Articulés','BHNS','LE & Cars'];
   const statuses=['Disponible','Réservé','En location','En préparation','Aux ateliers','Indisponible'];
@@ -59,16 +59,28 @@
     const existing=new Set(pubManualVehicles.map(v=>String(v.ref).trim().toLocaleLowerCase('fr'))),seen=new Set();let duplicates=0;
     const result=[];
     for(const source of rows){
-      const raw=id=>str(value(source,paths[id])); const ref=raw('ref'),marque=raw('marque'),modele=raw('modele'),categorie=map[raw('categorie')];
+      const raw=id=>str(value(source,paths[id])); const ref=raw('ref'),marque=raw('marque'),modele=raw('modele'); let categorie=map[raw('categorie')];
+      if(source.bhns === true) categorie='BHNS'; else if(source.low_entry === true && !source.bhns) categorie='LE & Cars';
       if(!ref||!marque||!modele||!categorie)throw Error('Numéro, marque, modèle ou catégorie manquant : vérifiez les correspondances.');
       const refKey=ref.toLocaleLowerCase('fr');if(seen.has(refKey))throw Error('Numéro de parc répété dans les données reçues : '+ref+'.');seen.add(refKey);
       if(existing.has(refKey)){duplicates++;continue;}
       if(ref.length>80||marque.length>100||modele.length>100)throw Error('Un numéro, une marque ou un modèle dépasse la longueur autorisée.');
       const year=raw('annee');let annee='';if(year){const y=year.match(/(?:19|20)\d{2}/);if(!y)throw Error('Année non reconnue pour '+ref+' : '+year);annee=y[0];}
-      const incoming=raw('statut'),statut=statuses.find(x=>keyName(x)===keyName(incoming))||$id('tm-once-default-status').value;
+      const incoming=raw('statut'), libelle=str(source.statut_libelle); let statut=statuses.find(x=>keyName(x)===keyName(incoming))||'';
+      if (['Atelier', "Atelier de l'alliance"].includes(libelle)) statut='Aux ateliers';
+      else if(libelle==='En service') statut=str(source.locataire)?'En location':'Disponible';
+      else if(!statut) statut=$id('tm-once-default-status').value;
       if(!statut)throw Error('Choisissez une disponibilité par défaut pour les statuts absents ou non reconnus.');
       const row={ref,marque,modele,categorie,statut,annee,retour:null,etat_tech:null,etat_int:null,publie:$id('tm-once-published').checked};
       for(const [key,max] of [['moteur',100],['places',30],['portes',30],['clim',100],['accessibilite',200],['options',500],['conso',100]]){const val=raw(key);if(val.length>max)throw Error('Le champ '+key+' est trop long pour '+ref+'.');row[key]=val;}
+      if(source.options && typeof source.options==='object' && !Array.isArray(source.options)){
+        const parts=[]; for(const [key,val] of Object.entries(source.options)){if(val===true)parts.push(key.replaceAll('_',' '));else if(val!==false && val!=null)throw Error('Option non reconnue pour '+ref+' : '+key);}
+        row.options=parts.join(', '); if(row.options.length>500)throw Error('Options trop longues pour '+ref+'.');
+      }
+      if(source.accessibilite && typeof source.accessibilite==='object' && !Array.isArray(source.accessibilite)){
+        const parts=[]; for(const [key,val] of Object.entries(source.accessibilite)){if(val===true)parts.push(key.replaceAll('_',' '));else if(val!==false && val!=null)throw Error('Accessibilité non reconnue pour '+ref+' : '+key);}
+        row.accessibilite=parts.join(', '); if(row.accessibilite.length>200)throw Error('Accessibilité trop longue pour '+ref+'.');
+      }
       const date=raw('retour');if(date){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Date de retour non reconnue pour '+ref+'.');row.retour=date;}
       for(const k of ['etat_tech','etat_int']){const rawValue=raw(k);if(rawValue){const n=Number(rawValue);if(!Number.isInteger(n)||n<0||n>100)throw Error('État non reconnu pour '+ref+' : '+rawValue);row[k]=n;}}
       result.push(row);
