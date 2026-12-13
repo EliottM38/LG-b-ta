@@ -1,4 +1,4 @@
-const STAFF_ROLES = new Set(['president', 'vice_president', 'gestionnaire_parc']);
+const STAFF_ROLES = new Set(['president', 'vice_president', 'administrateur', 'gestionnaire_parc']);
 
 function safeEndpoint(raw) {
   try {
@@ -37,14 +37,16 @@ async function requireStaff(req) {
   );
   if (!profileRes.ok) return false;
   const [profile] = await profileRes.json();
-  return Boolean(profile && profile.actif !== false && STAFF_ROLES.has(profile.role));
+  return profile && profile.actif !== false && STAFF_ROLES.has(profile.role) ? profile.role : null;
 }
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); res.status(405).end(); return; }
   const endpoint = safeEndpoint(req.query.endpoint);
   if (!endpoint) { res.status(400).json({ error: 'Endpoint non autorisé' }); return; }
-  if (!(await requireStaff(req))) { res.status(401).json({ error: 'Authentification staff requise' }); return; }
+  const role = await requireStaff(req);
+  if (!role) { res.status(401).json({ error: 'Authentification staff requise' }); return; }
+  if (role === 'gestionnaire_parc' && !endpoint.startsWith('/api/v1/vehicules?parc=location&')) { res.status(403).json({ error: 'Accès réservé au parc de location' }); return; }
 
   const key = process.env.TM_API_KEY;
   if (!key) { res.status(503).json({ error: 'Clé API TM non configurée côté serveur' }); return; }

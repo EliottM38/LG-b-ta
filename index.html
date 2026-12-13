@@ -1359,7 +1359,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
             <div class="field"><label>Accessibilité</label><input id="pub-manual-accessibilite" maxlength="200"></div>
             <div class="field"><label>Options</label><input id="pub-manual-options" maxlength="500"></div>
             <div class="field"><label>Consommation</label><input id="pub-manual-conso" maxlength="100"></div>
-</div></details>
+</div><div class="field" style="margin-top:14px"><label for="pub-clim-choice">Type de ventilation / climatisation</label><select id="pub-clim-choice" onchange="pubSetClim(this.value)"><option value="">Ne pas modifier le texte existant</option><option>Aucun</option><option>Ventilation renforcée</option><option>Climatisation poste de conduite</option><option>Climatisation intégrale</option></select></div><div class="field"><label for="pub-platform-choice">Plateforme d’accessibilité</label><select id="pub-platform-choice" onchange="pubSetEquipment('accessibilite','plateforme',this.value)"><option value="">Non renseigné / conserver</option><option value="manuelle">Manuelle</option><option value="électrique">Électrique</option><option value="sans">Sans</option></select></div><div id="pub-equipment-choices"></div><p>Les champs ci-dessus restent modifiables : les informations déjà enregistrées sont conservées tant que vous ne les changez pas.</p></details>
           <label><input type="checkbox" id="pub-manual-publie"> Publier sur le site public</label>
           <div><button class="btn btn-primary" id="pub-manual-save" type="button" onclick="savePubManualVehicle()">Enregistrer</button> <button class="btn" type="button" onclick="resetPubManualVehicle()">Nouveau</button> <span id="pub-manual-result"></span></div>
         </details>
@@ -1394,7 +1394,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
         <div class="field"><label>Résumé (affiché sur la carte)</label><textarea id="art-resume" rows="2" style="width:100%;box-sizing:border-box"></textarea></div>
         <div class="field"><label>Contenu (une ligne vide = nouveau paragraphe ; commencer une ligne par ## pour un intertitre)</label><textarea id="art-contenu" rows="10" style="width:100%;box-sizing:border-box"></textarea></div>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
-          <div class="field" style="flex:1;min-width:160px"><label>Catégorie</label><input id="art-categorie" placeholder="Annonce, Parc, Vie de l&#39;alliance…" style="width:100%;box-sizing:border-box"></div>
+          <div class="field" style="flex:1;min-width:160px"><label>Tags (séparés par des virgules)</label><input id="art-categorie" maxlength="240" placeholder="Location, Parc, Actualités…" style="width:100%;box-sizing:border-box"></div>
           <div class="field" style="flex:1;min-width:160px"><label>Auteur</label><input id="art-auteur" style="width:100%;box-sizing:border-box"></div>
           <div class="field" style="flex:1;min-width:200px"><label>Date de publication</label><input id="art-date" type="datetime-local" style="width:100%;box-sizing:border-box"></div>
         </div>
@@ -1784,7 +1784,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
     <select id="st-role">
       <option value="president" id="opt-president" style="display:none">Président</option>
       <option value="vice_president">Vice-Président</option>
-      <option value="gestionnaire_parc">Gestionnaire de parc</option>
+      <option value="administrateur">Administrateur</option><option value="gestionnaire_parc">Gestionnaire de parc</option>
       <option value="comptable">Comptable</option>
       <option value="staff_tm">Staff TM (lecture seule)</option>
     </select>
@@ -1869,7 +1869,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
     <select id="s-role" style="width:100%">
       <option id="opt-president" style="display:none" value="president">Président</option>
       <option value="vice_president">Vice-Président</option>
-      <option value="gestionnaire_parc">Gestionnaire de parc</option>
+      <option value="administrateur">Administrateur</option><option value="gestionnaire_parc">Gestionnaire de parc</option>
       <option value="comptable">Comptable</option>
       <option value="staff_tm">Staff TM (lecture seule)</option>
     </select>
@@ -2216,8 +2216,9 @@ async function checkSession(){
 // ============================================================
 const ROLES={
   president:        {label:'Président',          membres:true, factures:true, interimaires:true, pole_forms:true, objectifs:true, historique:true, acces:true,  tarifs:true},
-  vice_president:   {label:'Vice-Président',     membres:true, factures:true, interimaires:true, pole_forms:true, objectifs:true, historique:true, acces:false, tarifs:true},
-  gestionnaire_parc:{label:'Gestionnaire de parc',membres:true,factures:true, interimaires:false,pole_forms:false,objectifs:false,historique:true, acces:false, tarifs:false},
+  vice_president:   {label:'Vice-Président',     membres:true, factures:true, interimaires:true, pole_forms:true, objectifs:true, historique:true, acces:true, tarifs:true},
+  administrateur:   {label:'Administrateur',      membres:true, factures:true, interimaires:true, pole_forms:true, objectifs:true, historique:true, acces:true, tarifs:true},
+  gestionnaire_parc:{label:'Gestionnaire de parc',membres:false,factures:true, interimaires:false,pole_forms:false,objectifs:false,historique:false, acces:false, tarifs:false},
   comptable:        {label:'Comptable',           membres:true, factures:true, interimaires:true, pole_forms:true, objectifs:false,historique:true, acces:false, tarifs:false},
   staff_tm:         {label:'Staff TM',            membres:true, factures:true, interimaires:true, pole_forms:true, objectifs:true, historique:true, acces:false, tarifs:false},
 };
@@ -2235,14 +2236,14 @@ async function startApp(){
   document.getElementById('nav-objectifs').style.display=perms.objectifs?'':'none';
   document.getElementById('nav-historique').style.display=perms.historique?'':'none';
   document.getElementById('nav-rgpd').style.display='';
-  if(['president','vice_president','gestionnaire_parc'].includes(currentUser.role)){
-    document.getElementById('nav-tm').style.display='';
+  if(['president','vice_president','administrateur','gestionnaire_parc'].includes(currentUser.role)){
+    document.getElementById('nav-tm').style.display=currentUser.role==='gestionnaire_parc'?'none':'';
     document.getElementById('nav-site-public').style.display='';
-    const mtabTm=document.getElementById('plus-tm-item'); if(mtabTm) mtabTm.style.display='';
+    const mtabTm=document.getElementById('plus-tm-item'); if(mtabTm){mtabTm.style.display='';if(currentUser.role==='gestionnaire_parc'){mtabTm.onclick=()=>showPage('site-public',document.getElementById('nav-site-public'));const title=mtabTm.querySelector('.picker-title');if(title)title.textContent='Parc et actualités';}}
   }
   // Afficher config GForms pour les présidents
   const cfgCard = document.getElementById('card-config');
-  if (cfgCard) cfgCard.style.display = currentUser.role === 'president' ? '' : 'none';
+  if (cfgCard) cfgCard.style.display = ['president','vice_president','administrateur'].includes(currentUser.role) ? '' : 'none';
   // Bouton Mon Profil visible pour tous
   document.getElementById('btn-profil') && (document.getElementById('btn-profil').style.display='');
   document.getElementById('nav-acces').style.display=(perms.acces||perms.tarifs)?'':'none';
@@ -2250,7 +2251,14 @@ async function startApp(){
   document.getElementById('btn-add-membre').style.display=(perms.membres&&currentUser.role!=='comptable'&&currentUser.role!=='gestionnaire_parc'&&!isReadOnly())?'':'none';
   document.getElementById('btn-add-facture').style.display=isReadOnly()?'none':'';
   document.getElementById('btn-add-interim').style.display=isReadOnly()?'none':'';
-  document.getElementById('btn-add-obj') && (document.getElementById('btn-add-obj').style.display=['president','vice_president'].includes(currentUser.role)?'':'none');
+  document.getElementById('btn-add-obj') && (document.getElementById('btn-add-obj').style.display=['president','vice_president','administrateur'].includes(currentUser.role)?'':'none');
+  if(currentUser.role==='gestionnaire_parc'){
+    document.querySelectorAll('#page-plus-menu .picker-card:not(#plus-tm-item)').forEach(el=>el.style.display='none');
+    ['nav-messages','nav-cloud','nav-agenda','nav-rgpd'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+    document.querySelectorAll('#page-home a').forEach(el=>{const text=el.getAttribute('onclick')||'';if(!text.includes('factures'))el.style.display='none';});
+    showPage('site-public',document.getElementById('nav-site-public')); initTheme();
+    await Promise.all([loadAppConfig(),loadTarifs(),loadMembres(),loadFactures()]); return;
+  }
   showPage('home',document.getElementById('nav-home'));
   initTheme();
   await loadAppConfig();
@@ -2262,6 +2270,7 @@ async function startApp(){
 }
 
 function showPage(id,btn){
+  if(currentUser?.role==='gestionnaire_parc' && !['home','factures','location-picker','site-public','plus-menu','sal'].includes(id)) return toast('Accès réservé à la location.');
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('nav button:not(.logout-btn), .mobile-tabbar button').forEach(b=>b.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
@@ -2541,6 +2550,11 @@ detectDevice();
 // MEMBRES
 // ============================================================
 async function loadMembres(){
+  if(currentUser?.role==='gestionnaire_parc'){
+    const {data}=await sb.auth.getSession(); const token=data.session?.access_token;
+    const response=await fetch('/api/location-members',{headers:{Authorization:'Bearer '+token}});
+    if(!response.ok){membres=[];return;} const body=await response.json(); membres=body.membres||[]; return;
+  }
   const{data,error}=await sb.from('membres').select('*').order('id',{ascending:false});
   if(error){ console.error('Lecture des membres impossible',error); document.getElementById('tbody-membres').innerHTML='<tr><td colspan="8">Impossible de charger les membres. Vérifiez votre connexion et les droits d’accès, puis rechargez la page.</td></tr>'; return; }
   membres=data||[]; renderMembres();
@@ -2636,7 +2650,7 @@ function renderMembres(){
   }).join('');
   // Config GForms
   const cfgCard = document.getElementById('card-config');
-  if (cfgCard && currentUser) cfgCard.style.display = currentUser.role === 'president' ? '' : 'none';
+  if (cfgCard && currentUser) cfgCard.style.display = ['president','vice_president','administrateur'].includes(currentUser.role) ? '' : 'none';
   loadTarifsUI();
 }
 
@@ -2984,7 +2998,7 @@ async function savePromos(){
   return true;
 }
 function renderPromosUI(){
-  if(!currentUser || !['president','vice_president'].includes(currentUser.role)) return;
+  if(!currentUser || !['president','vice_president','administrateur'].includes(currentUser.role)) return;
   const card = document.getElementById('card-promos'); if(!card) return;
   card.style.display = '';
   const el = document.getElementById('promos-list');
@@ -3162,7 +3176,7 @@ function renderFactures(){
   document.getElementById('f-montant').textContent=fe(mt);
   const cont=document.getElementById('liste-factures');
   if(!factures.length){cont.innerHTML='<div class="empty">Aucune location. Cliquez sur "+ Nouvelle location".</div>';return;}
-  const canDelete=currentUser.role==='president';
+  const canDelete=['president','vice_president','administrateur'].includes(currentUser.role);
   cont.innerHTML=factures.map(d=>{
     const sb2=d.statut==='Accepté'?'b-accepte':d.statut==='Refusé'?'b-refuse':d.statut==='Livré'?'b-livre':'b-attente';
     const sp=splitLignes(d);
@@ -3388,7 +3402,7 @@ function renderInterimaires() {
   document.getElementById('i-montant').textContent=fe(montant);
   const cont=document.getElementById('liste-interimaires');
   if(!interimaires.length){cont.innerHTML='<div class="empty">Aucune demande.</div>';return;}
-  const canDelete=currentUser.role==='president';
+  const canDelete=['president','vice_president','administrateur'].includes(currentUser.role);
   cont.innerHTML=interimaires.map(d=>{
     const sb2=d.statut==='Accepté'?'b-accepte':d.statut==='Refusé'?'b-refuse':'b-attente';
     const pole=d.pole==='conduite'?'Pôle Conduite — Conducteurs':'Pôle Maintenance — Mécaniciens';
@@ -3441,13 +3455,13 @@ function renderStaff(){
         ${isSelf
           ? '<em style="color:#aaa;font-size:12px">Votre compte</em>'
           : `<button class="btn btn-sm btn-danger" onclick="toggleStaff('${s.id}',${s.actif})">${s.actif?'Désactiver':'Réactiver'}</button>
-             ${currentUser.role==='president' ? `<button class="btn btn-sm btn-danger" onclick="deleteStaff('${s.id}','${s.username}')" title="Supprimer définitivement"><i class="fa-solid fa-trash"></i></button>` : ''}`
+             ${['president','vice_president','administrateur'].includes(currentUser.role) ? `<button class="btn btn-sm btn-danger" onclick="deleteStaff('${s.id}','${s.username}')" title="Supprimer définitivement"><i class="fa-solid fa-trash"></i></button>` : ''}`
         }
       </td>
     </tr>`;
   }).join('');
   // Comptes staff + config CSV : réservés au Président. Tarifs : Président + Vice-Président.
-  const isPresident = currentUser.role === 'president';
+  const isPresident = ['president','vice_president','administrateur'].includes(currentUser.role);
   document.getElementById('acces-title').textContent = isPresident ? 'Gestion des accès staff' : 'Tarifs';
   document.getElementById('btn-add-account').style.display = isPresident ? '' : 'none';
   document.getElementById('card-comptes-staff').style.display = isPresident ? '' : 'none';
@@ -3463,7 +3477,7 @@ async function saveStaff(){
 }
 
 async function toggleStaff(id,actif){
-  if (currentUser.role !== 'president') { toast('Accès réservé au Président'); return; }
+  if (!['president','vice_president','administrateur'].includes(currentUser.role)) { toast('Accès réservé au Président'); return; }
   try { await staffApi('PATCH',{action:'set_active',id,actif:!actif}); }
   catch(e) { alert('Erreur : '+e.message); return; }
   toast(actif?'Compte désactivé':'Compte réactivé');
@@ -3927,7 +3941,7 @@ let errCounter = 0;
 
 function showError(msg, details='', level='error') {
   // Seulement le président voit les erreurs techniques
-  if (currentUser && currentUser.role !== 'president') return;
+  if (currentUser && !['president','vice_president','administrateur'].includes(currentUser.role)) return;
 
   const bar = document.getElementById('error-bar');
   if (!bar) return;
@@ -3999,7 +4013,7 @@ async function loadAppConfig() {
 }
 
 async function saveAppConfig() {
-  if (currentUser.role !== 'president') { toast('Accès réservé au Président'); return; }
+  if (!['president','vice_president','administrateur'].includes(currentUser.role)) { toast('Accès réservé au Président'); return; }
   let salUrl  = document.getElementById('cfg-sal-url').value.trim();
   let poleUrl = document.getElementById('cfg-pole-url').value.trim();
   if (!salUrl || !poleUrl) {
@@ -4028,7 +4042,7 @@ async function saveAppConfig() {
 }
 
 async function loadConfigUI() {
-  if (currentUser.role !== 'president') return;
+  if (!['president','vice_president','administrateur'].includes(currentUser.role)) return;
   await loadAppConfig();
   const s = document.getElementById('cfg-sal-url');
   const p = document.getElementById('cfg-pole-url');
@@ -4381,7 +4395,7 @@ function renderObjectifs() {
   document.getElementById('obj-atteints').textContent = atteints;
   document.getElementById('obj-encours').textContent  = total - atteints;
   document.getElementById('obj-pct').textContent      = pct + '%';
-  const canEdit = ['president','vice_president'].includes(currentUser.role) && !isReadOnly();
+  const canEdit = ['president','vice_president','administrateur'].includes(currentUser.role) && !isReadOnly();
   const cont = document.getElementById('liste-objectifs');
   if (!objectifs.length) { cont.innerHTML = '<div class="empty">' + (canEdit ? 'Aucun objectif. Cliquez sur "+ Ajouter".' : 'Aucun objectif ce mois.') + '</div>'; return; }
   cont.innerHTML = objectifs.map(o => {
@@ -4672,7 +4686,7 @@ async function saveTarifs() {
 }
 
 function loadTarifsUI() {
-  if (!currentUser || !['president','vice_president'].includes(currentUser.role)) return;
+  if (!currentUser || !['president','vice_president','administrateur'].includes(currentUser.role)) return;
   renderPromosUI();
   const card = document.getElementById('card-tarifs');
   if (!card) return;
@@ -4705,7 +4719,7 @@ function loadTarifsUI() {
 // SUPPRESSION DÉFINITIVE D'UN COMPTE STAFF
 // ============================================================
 async function deleteStaff(id, username) {
-  if (currentUser.role !== 'president') { toast('Accès refusé'); return; }
+  if (!['president','vice_president','administrateur'].includes(currentUser.role)) { toast('Accès refusé'); return; }
   if (!confirm('Supprimer définitivement le compte "' + username + '" ? Cette action est irréversible.')) return;
   try { await staffApi('DELETE',{action:'delete',id}); }
   catch(e) { alert('Erreur : ' + e.message); return; }
@@ -4718,14 +4732,14 @@ async function deleteStaff(id, username) {
 // AFFICHER OPTION PRÉSIDENT POUR LE PRÉSIDENT
 // ============================================================
 function openAddStaff() {
-  if (currentUser.role !== 'president') { toast('Accès réservé au Président'); return; }
+  if (!['president','vice_president','administrateur'].includes(currentUser.role)) { toast('Accès réservé au Président'); return; }
   document.getElementById('s-username').value = '';
   document.getElementById('s-nom').value = '';
   document.getElementById('s-password').value = '';
   document.getElementById('s-role').value = 'vice_president';
   // Afficher l'option Président uniquement pour le Président
   const optPres = document.getElementById('opt-president');
-  if (optPres) optPres.style.display = currentUser.role === 'president' ? '' : 'none';
+  if (optPres) optPres.style.display = ['president','vice_president','administrateur'].includes(currentUser.role) ? '' : 'none';
   document.getElementById('modal-add-staff').classList.add('open');
 }
 
@@ -4936,9 +4950,13 @@ function mountPublicSitePage(){
     const card = document.getElementById(id);
     if (card && card.parentElement !== mount) mount.appendChild(card);
   });
+  const manager=currentUser.role==='gestionnaire_parc';
+  const studio=document.getElementById('card-site-studio');if(studio)studio.style.display=manager?'none':'';
+  const assets=document.getElementById('site-assets');if(assets)assets.style.display=manager?'none':'';
+  document.querySelectorAll('.site-admin-nav button').forEach((el,i)=>el.style.display=manager && i>=2?'none':'');
   loadPublicSiteCard();
   loadPublicContentCard();
-  loadSiteStudio();
+  if(!manager)loadSiteStudio();
 }
 
 let siteStudio = { brand: {}, theme: {}, pages: {}, publication: {} }, siteStudioHistory = [];
@@ -5005,7 +5023,7 @@ async function saveSiteStudio(draft){
 async function loadPublicSiteCard(){
   const card = document.getElementById('card-public-site');
   if (!card || !currentUser) return;
-  if (!['president','vice_president','gestionnaire_parc'].includes(currentUser.role)) return;
+  if (!['president','vice_president','administrateur','gestionnaire_parc'].includes(currentUser.role)) return;
   card.style.display = '';
   const { data, error } = await sb.from('parc_photos').select('*').order('ordre').order('created_at');
   if (error){
@@ -5016,8 +5034,8 @@ async function loadPublicSiteCard(){
   renderPubSlots();
   renderPubModels();
   await pubLoadModels();
-  if (['president', 'vice_president'].includes(currentUser.role)) { document.getElementById('pub-location-tarifs').style.display = ''; await loadPubLocationTarifs(); }
-  if (currentUser.role === 'president'){
+  if (['president', 'vice_president', 'administrateur'].includes(currentUser.role)) { document.getElementById('pub-location-tarifs').style.display = ''; await loadPubLocationTarifs(); }
+  if (['president','vice_president','administrateur'].includes(currentUser.role)){
     document.getElementById('pub-config').style.display = '';
     await loadPubConfig();
   }
@@ -5100,8 +5118,36 @@ function updatePubBatchMode(){
   document.getElementById('pub-batch-hint').textContent = multiple ? `${refs.length} numéro(s) saisi(s) sur ${count}` : '';
 }
 document.getElementById('pub-batch-refs').addEventListener('input', updatePubBatchMode);
-function resetPubManualVehicle(){ pubManualEditing = null; document.getElementById('pub-manual-heading').textContent='Ajouter un véhicule'; for(const key of manualFields) document.getElementById('pub-manual-'+key).value = ''; document.getElementById('pub-manual-categorie').value='Standards'; document.getElementById('pub-manual-statut').value='Disponible'; document.getElementById('pub-manual-publie').checked=false; document.getElementById('pub-manual-count').value='1'; document.getElementById('pub-batch-refs').value=''; document.getElementById('pub-batch-controls').style.display=''; updatePubBatchMode(); }
-function editPubManualVehicle(i){ const v=pubManualVehicles[i]; if(!v)return; pubManualEditing=v.id; document.getElementById('pub-manual-editor').open=true; document.getElementById('pub-manual-heading').textContent='Modifier le véhicule '+v.ref; document.getElementById('pub-batch-controls').style.display='none'; updatePubBatchMode(); for(const key of manualFields) document.getElementById('pub-manual-'+key).value=v[key] ?? ''; document.getElementById('pub-manual-publie').checked=v.publie; document.getElementById('pub-manual-ref').scrollIntoView({behavior:'smooth',block:'center'}); }
+// Les sélecteurs assistent la saisie sans écraser les autres informations libres.
+const pubEquipment = [['baies basses','Baies basses'],['vitres anti agression','Vitres anti-agression'],['vitres teintées','Vitres teintées'],['précâblage self service','Précâblage self-service'],['priorité feux','Priorité aux feux'],['boutons self service','Boutons self-service'],['boutons arrêt supplémentaires','Boutons d’arrêt supplémentaires'],['vidéosurveillance','Vidéoprotection'],['ead','Éthylotest anti-démarrage'],['radio fm','Radio FM'],['wifi','Wi-Fi'],['ports usb','Ports USB'],['bandeau lumineux','Bandeau lumineux'],['écran tft','Écran TFT'],['haut parleurs','Haut-parleurs'],['pupitre conducteur','Pupitre conducteur'],['téléphone radio','Téléphone radio'],['pavillon lumibus','Pavillon Lumibus'],['rack bagages','Rack à bagages'],['girouette avant','Girouette avant'],['girouette latérale','Girouette latérale'],['girouette arrière','Girouette arrière'],['publicité avant','Panneau publicitaire avant'],['publicité latérale','Panneau publicitaire latéral'],['publicité arrière','Panneau publicitaire arrière'],['rack vélos','Rack à vélos']];
+function pubEquipmentNorm(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+function pubSetClim(value){if(value)document.getElementById('pub-manual-clim').value=value;}
+function pubSetEquipment(field,key,value){
+  if(!value)return; const input=document.getElementById('pub-manual-'+field), target=pubEquipmentNorm(key);
+  const parts=input.value.split(',').map(x=>x.trim()).filter(Boolean).filter(x=>{const n=pubEquipmentNorm(x);return !(n===target||n==='sans '+target||n==='avec '+target||n.startsWith(target+' '));});
+  parts.push(value==='avec'?'Avec '+key:value==='sans'?'Sans '+key:key+' : '+value); input.value=parts.join(', ');
+}
+function renderPubEquipmentChoices(){
+  const el=document.getElementById('pub-equipment-choices');if(!el)return;
+  el.innerHTML='<h4>Options du véhicule</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">'+pubEquipment.map(([key,label],i)=>`<label>${escHtml(label)}<select id="pub-equipment-${i}" data-equipment="${i}" style="display:block;width:100%"><option value="">Non renseigné / conserver</option><option value="avec">Avec</option><option value="sans">Sans</option></select></label>`).join('')+'</div>';
+  el.querySelectorAll('select').forEach(select=>select.addEventListener('change',()=>pubSetEquipment('options',pubEquipment[Number(select.dataset.equipment)][0],select.value)));
+}
+renderPubEquipmentChoices();
+function clearPubEquipmentChoices(){document.getElementById('pub-clim-choice').value='';document.getElementById('pub-platform-choice').value='';document.querySelectorAll('#pub-equipment-choices select').forEach(x=>x.value='');}
+function syncPubEquipmentChoices(){
+  clearPubEquipmentChoices();
+  const clim=document.getElementById('pub-manual-clim').value;
+  const climChoice=document.getElementById('pub-clim-choice');
+  if(Array.from(climChoice.options).some(o=>o.value===clim))climChoice.value=clim;
+  const values=document.getElementById('pub-manual-options').value.split(',').map(pubEquipmentNorm);
+  pubEquipment.forEach(([key],i)=>{const k=pubEquipmentNorm(key),select=document.getElementById('pub-equipment-'+i);if(values.includes('sans '+k))select.value='sans';else if(values.includes(k)||values.includes('avec '+k))select.value='avec';});
+  const access=pubEquipmentNorm(document.getElementById('pub-manual-accessibilite').value);
+  const plat=document.getElementById('pub-platform-choice');
+  if(access.includes('plateforme electrique'))plat.value='électrique';else if(access.includes('plateforme manuelle'))plat.value='manuelle';else if(access.includes('sans plateforme'))plat.value='sans';
+}
+
+function resetPubManualVehicle(){ clearPubEquipmentChoices(); pubManualEditing = null; document.getElementById('pub-manual-heading').textContent='Ajouter un véhicule'; for(const key of manualFields) document.getElementById('pub-manual-'+key).value = ''; document.getElementById('pub-manual-categorie').value='Standards'; document.getElementById('pub-manual-statut').value='Disponible'; document.getElementById('pub-manual-publie').checked=false; document.getElementById('pub-manual-count').value='1'; document.getElementById('pub-batch-refs').value=''; document.getElementById('pub-batch-controls').style.display=''; updatePubBatchMode(); }
+function editPubManualVehicle(i){ clearPubEquipmentChoices(); const v=pubManualVehicles[i]; if(!v)return; pubManualEditing=v.id; document.getElementById('pub-manual-editor').open=true; document.getElementById('pub-manual-heading').textContent='Modifier le véhicule '+v.ref; document.getElementById('pub-batch-controls').style.display='none'; updatePubBatchMode(); for(const key of manualFields) document.getElementById('pub-manual-'+key).value=v[key] ?? ''; document.getElementById('pub-manual-publie').checked=v.publie; syncPubEquipmentChoices(); document.getElementById('pub-manual-ref').scrollIntoView({behavior:'smooth',block:'center'}); }
 async function savePubManualVehicle(){
   if (!canManagePublicSite()) return toast('Accès non autorisé');
   const v={}; for(const key of manualFields) v[key]=document.getElementById('pub-manual-'+key).value.trim();
@@ -5146,7 +5192,7 @@ async function loadPubLocationTarifs(){
   el.innerHTML = PUB_LOCATION_TARIFS.map(([key, label]) => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;border:1px solid var(--border-light);border-radius:10px;padding:10px"><b style="grid-column:1/-1;font-size:13px;color:var(--text)">${label}</b><div class="field" style="margin:0"><label>Semaine (€)</label><input id="pub-t-${key}-s" type="number" min="0" step="1" value="${escHtml(values[key + '_s'] ?? TARIFS_DEFAULT[key + '_s'] ?? '')}" style="width:100%"></div><div class="field" style="margin:0"><label>Mois (€)</label><input id="pub-t-${key}-m" type="number" min="0" step="1" value="${escHtml(values[key + '_m'] ?? TARIFS_DEFAULT[key + '_m'] ?? '')}" style="width:100%"></div></div>`).join('');
 }
 async function savePubLocationTarifs(){
-  if (!currentUser || !['president','vice_president'].includes(currentUser.role)) return toast('Accès non autorisé');
+  if (!currentUser || !['president','vice_president','administrateur'].includes(currentUser.role)) return toast('Accès non autorisé');
   const rows = [];
   for (const [key] of PUB_LOCATION_TARIFS) for (const period of ['s','m']) {
     const value = Number(document.getElementById(`pub-t-${key}-${period}`).value);
@@ -5349,7 +5395,7 @@ async function loadPubConfig(){
 }
 
 async function savePubConfig(){
-  if (currentUser.role !== 'president'){ toast('Accès réservé au Président'); return; }
+  if (!['president','vice_president','administrateur'].includes(currentUser.role)){ toast('Accès réservé au Président'); return; }
   const out = document.getElementById('pub-config-result');
   const fail = msg => { out.textContent = msg; out.style.color = '#991b1b'; };
   const links = {};
@@ -5368,8 +5414,8 @@ async function savePubConfig(){
 
 /* ---------- Site public : articles, pop-up, liens, Discord ---------- */
 let pubArticles = [];
-const PUB_CONTENT_ROLES = ["president", "vice_president"];
-const PUB_SITE_ROLES = ["president", "vice_president", "gestionnaire_parc"];
+const PUB_CONTENT_ROLES = ["president", "vice_president", "administrateur", "gestionnaire_parc"];
+const PUB_SITE_ROLES = ["president", "vice_president", "administrateur", "gestionnaire_parc"];
 
 // Les contrôles côté navigateur améliorent l'UX, mais les mêmes droits doivent
 // impérativement être imposés par les règles RLS Supabase (voir le README).
@@ -5438,6 +5484,9 @@ async function loadPublicContentCard(){
   if (!card || !currentUser || !PUB_CONTENT_ROLES.includes(currentUser.role)) return;
   card.style.display = "";
   await loadArticles();
+  const locationOnly = currentUser.role === "gestionnaire_parc";
+  for (const id of ["site-settings", "site-links", "site-reglement"]) { const el=document.getElementById(id); if(el) el.style.display=locationOnly ? "none" : ""; }
+  if (locationOnly) return;
   const pop = await contentCfgGet("site_popup");
   if (pop){
     document.getElementById("pop-actif").checked = !!pop.actif;
@@ -5480,7 +5529,7 @@ function fillArticleForm(a){
   document.getElementById("art-titre").value = a.titre || "";
   document.getElementById("art-resume").value = a.resume || "";
   document.getElementById("art-contenu").value = a.contenu || "";
-  document.getElementById("art-categorie").value = a.categorie || "";
+  document.getElementById("art-categorie").value = a.categorie || (currentUser.role === "gestionnaire_parc" ? "Location" : "");
   document.getElementById("art-image-credit").value = a.image_credit || "";
   document.getElementById("art-auteur").value = a.auteur || (currentUser.nom_affiche || currentUser.username || "");
   document.getElementById("art-date").value = contentLocal(a.publie_le || new Date().toISOString());
@@ -5512,6 +5561,7 @@ async function saveArticle(){
     publie: document.getElementById("art-publie").checked,
     publie_le: contentIso(document.getElementById("art-date").value) || new Date().toISOString()
   };
+  if (currentUser.role === "gestionnaire_parc" && !row.categorie.split(",").some(tag => tag.trim().toLocaleLowerCase("fr") === "location")) return contentRes("art-result", "Le tag Location est obligatoire pour cet article.", false);
   try {
     let res;
     if (id){

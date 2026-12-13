@@ -36,7 +36,8 @@ export default async function handler(req, res) {
       if (String(req.query?.self || '') === '1') {
         res.setHeader('Cache-Control', 'no-store'); res.status(200).json({ staff: ctx.staff }); return;
       }
-      const onlyActive = ctx.staff.role === 'president' ? '' : '&actif=eq.true';
+      if (ctx.staff.role === 'gestionnaire_parc') { res.status(403).json({ error: 'Accès refusé' }); return; }
+      const onlyActive = ['president','vice_president','administrateur'].includes(ctx.staff.role) ? '' : '&actif=eq.true';
       const directoryFields = 'id,username,role,nom_affiche,actif,created_at';
       const r = await fetch(ctx.base + '/rest/v1/staff?select=' + encodeURIComponent(directoryFields) + onlyActive + '&order=created_at.asc', { headers: headers(ctx.secret) });
       if (!r.ok) throw new Error('Lecture des profils impossible');
@@ -60,7 +61,7 @@ export default async function handler(req, res) {
       res.status(200).json({ staff }); return;
     }
 
-    if (ctx.staff.role !== 'president') { res.status(403).json({ error: 'Accès réservé au Président' }); return; }
+    if (!['president','vice_president','administrateur'].includes(ctx.staff.role)) { res.status(403).json({ error: 'Accès réservé au Président' }); return; }
     const targetId = cleanText(req.body?.id, 64);
     if (!targetId || targetId === ctx.staff.id) { res.status(400).json({ error: 'Compte cible invalide' }); return; }
 

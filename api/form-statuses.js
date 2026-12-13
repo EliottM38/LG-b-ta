@@ -1,6 +1,6 @@
 // Statuts et notes des réponses Google Forms. Cette route évite que RLS côté
 // navigateur fasse apparaître des demandes déjà traitées comme « En attente ».
-const WRITE_ROLES = new Set(['president', 'vice_president', 'comptable']);
+const WRITE_ROLES = new Set(['president', 'vice_president', 'administrateur', 'gestionnaire_parc', 'comptable']);
 const TYPES = new Set(['sal', 'pole']);
 const STATUSES = new Set(['En attente', 'En cours', 'Traité', 'deleted']);
 
@@ -30,13 +30,14 @@ export default async function handler(req, res) {
     if (!ctx) { res.status(401).json({ error:'Session staff requise' }); return; }
     const headers = { apikey:ctx.secret, Authorization:'Bearer '+ctx.secret, 'Content-Type':'application/json' };
     if (req.method === 'GET') {
-      const r = await fetch(ctx.base + '/rest/v1/form_statuts?select=form_type,row_key,statut,notes,updated_at', { headers });
+      const scope = ctx.staff.role === 'gestionnaire_parc' ? '&form_type=eq.sal' : '';
+      const r = await fetch(ctx.base + '/rest/v1/form_statuts?select=form_type,row_key,statut,notes,updated_at' + scope, { headers });
       if (!r.ok) throw new Error('Lecture impossible');
       res.setHeader('Cache-Control','no-store'); res.status(200).json({ rows:await r.json() }); return;
     }
     if (!WRITE_ROLES.has(ctx.staff.role)) { res.status(403).json({ error:'Accès refusé' }); return; }
     const rows = Array.isArray(req.body?.rows) ? req.body.rows : [];
-    if (!rows.length || rows.length > 100 || !rows.every(r => validRow(r.form_type, r.row_key, r.statut, r.notes))) { res.status(400).json({ error:'Statuts invalides' }); return; }
+    if (!rows.length || rows.length > 100 || !rows.every(r => validRow(r.form_type, r.row_key, r.statut, r.notes)) || (ctx.staff.role === 'gestionnaire_parc' && rows.some(r => r.form_type !== 'sal'))) { res.status(400).json({ error:'Statuts invalides' }); return; }
     const now = new Date().toISOString();
     const payload = rows.map(r => ({ form_type:r.form_type, row_key:r.row_key.trim(), statut:r.statut, notes:typeof r.notes === 'string' ? r.notes : undefined, updated_at:now }));
     const r = await fetch(ctx.base + '/rest/v1/form_statuts?on_conflict=form_type,row_key', { method:'POST', headers:{ ...headers, Prefer:'resolution=merge-duplicates,return=minimal' }, body:JSON.stringify(payload) });

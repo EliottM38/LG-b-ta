@@ -19,8 +19,8 @@ async function contextFor(req) {
 }
 
 function mayWrite(role, key) {
-  if (key === 'promotions') return ['president', 'vice_president'].includes(role);
-  return role === 'president';
+  if (key === 'promotions') return ['president', 'vice_president', 'administrateur'].includes(role);
+  return ['president', 'vice_president', 'administrateur'].includes(role);
 }
 
 export default async function handler(req, res) {
@@ -30,7 +30,8 @@ export default async function handler(req, res) {
     if (!ctx) { res.status(401).json({ error: 'Session staff requise' }); return; }
     const headers = { apikey: ctx.secret, Authorization: 'Bearer ' + ctx.secret, 'Content-Type': 'application/json' };
     if (req.method === 'GET') {
-      const r = await fetch(ctx.base + '/rest/v1/app_config?select=key,value&key=in.(sal_csv_url,pole_csv_url,promotions)', { headers });
+      const scope = ctx.staff.role === 'gestionnaire_parc' ? 'promotions' : 'sal_csv_url,pole_csv_url,promotions';
+      const r = await fetch(ctx.base + '/rest/v1/app_config?select=key,value&key=in.(' + scope + ')', { headers });
       if (!r.ok) throw new Error('Lecture impossible');
       const config = Object.fromEntries((await r.json()).map(row => [row.key, row.value]));
       res.setHeader('Cache-Control', 'no-store'); res.status(200).json({ config }); return;

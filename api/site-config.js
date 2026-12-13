@@ -23,9 +23,9 @@ async function staffFor(req) {
 }
 
 function canManage(role, key) {
-  if (PRESIDENT_KEYS.has(key)) return role === 'president';
-  if (PARC_KEYS.has(key)) return ['president', 'vice_president', 'gestionnaire_parc'].includes(role);
-  return CONTENT_KEYS.has(key) && ['president', 'vice_president'].includes(role);
+  if (PRESIDENT_KEYS.has(key)) return ['president', 'vice_president', 'administrateur'].includes(role);
+  if (PARC_KEYS.has(key)) return ['president', 'vice_president', 'administrateur', 'gestionnaire_parc'].includes(role);
+  return CONTENT_KEYS.has(key) && ['president', 'vice_president', 'administrateur'].includes(role);
 }
 
 export default async function handler(req, res) {
