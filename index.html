@@ -3514,7 +3514,7 @@ function buildFactureContent(d){
     lignes=[{type:d.type_vehicule||'—',type_key:d.type_key||'standard',modele:d.modele||'',nb:d.nb_vehicules||1,nbUnites:d.nb_unites||1,numerosParc:d.numeros_parc||'',prixUnitaire:d.prix_unitaire||0,gratuits:d.gratuit?(d.nb_vehicules||1):0,sousTotal:d.total||0}];
   }
   const tRows=lignes.map(l=>`<tr class="${l.sousTotal===0?'hl':''}"><td><strong>${l.type||'—'}</strong>${l.modele?' ('+l.modele+')':''}</td><td>${l.prixUnitaire>0?(d.duree_key==='mixte'?fe(l.prixUnitaire)+' / véhicule pour '+(l.nbUnites||1)+' sem.':fe(l.prixUnitaire)+' × '+(l.nbUnites||1)+' '+(d.duree_label||'sem.')):'—'}</td><td>${l.nb||1} véh.${l.gratuits>0?' ('+l.gratuits+' gratuit(s))':''}</td><td>${l.numerosParc||'—'}</td><td><strong>${l.sousTotal===0?'Gratuit':fe(l.sousTotal)}</strong></td></tr>`).join('');
-  const photos=lignes.filter(l=>contentUrl(l.photo)).map(l=>`<div style="display:inline-block;width:180px;margin:8px;vertical-align:top"><img crossorigin="anonymous" src="/api/facture-photo?url=${encodeURIComponent(contentUrl(l.photo))}" alt="" style="width:180px;height:110px;object-fit:cover;border-radius:6px"><div>${escHtml(l.modele||l.type||'Véhicule')}</div></div>`).join('');
+  const photos=lignes.filter(l=>contentUrl(l.photo)).map(l=>`<div style="display:inline-block;width:180px;margin:8px;vertical-align:top"><img crossorigin="anonymous" src="/api/demandes?type=photo&amp;url=${encodeURIComponent(contentUrl(l.photo))}" alt="" style="width:180px;height:110px;object-fit:cover;border-radius:6px"><div>${escHtml(l.modele||l.type||'Véhicule')}</div></div>`).join('');
   const pRows=promos.map(pr=>`<tr class="promo"><td colspan="4"><strong>Promotion : ${escHtml(pr.titre)}</strong> (${promoLabel(pr)})</td><td><strong>−${fe(pr.montant)}</strong></td></tr>`).join('');
   const resumeVeh=lignes.map(l=>`${l.nb||1} × ${l.type||'—'}`).join(', ');
   const gratuitUlt=d.gratuit||lignes.every(l=>l.sousTotal===0);
@@ -3691,7 +3691,7 @@ async function demandesLocationApi(method='GET', body) {
   const {data} = await sb.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error('Session expirée');
-  const r = await fetch('/api/demandes-location', {method, headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {})});
+  const r = await fetch('/api/demandes?type=location', {method, headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {})});
   const payload = await r.json();
   if (!r.ok) throw new Error(payload.error || 'Erreur de chargement');
   return payload.rows;
@@ -3727,13 +3727,13 @@ async function loadSiteServices(type) {
   try {
     const {data}=await sb.auth.getSession(), token=data.session?.access_token;
     if(!token)throw Error('Session expirée');
-    const response=await fetch('/api/demandes-services',{headers:{Authorization:'Bearer '+token}});const result=await response.json();if(!response.ok)throw Error(result.error||'Chargement impossible');
+    const response=await fetch('/api/demandes?type=services',{headers:{Authorization:'Bearer '+token}});const result=await response.json();if(!response.ok)throw Error(result.error||'Chargement impossible');
     const rows=result.rows.filter(x=>x.type===type);
     box.innerHTML='<h3>Demandes reçues depuis le site</h3>'+(rows.length?rows.map(r=>`<div class="fact-card"><div class="fact-title">Demande site #${Number(r.id)}</div><div class="fact-meta">${escHtml(new Date(r.created_at).toLocaleString('fr-FR'))}</div><div class="fact-body">${(Array.isArray(r.reponses)?r.reponses:[]).filter(a=>a.value).map(a=>`<div><strong>${escHtml(a.label)} :</strong> ${escHtml(a.value)}</div>`).join('')}${r.estimation?`<div><strong>Devis estimé :</strong> ${fe(r.estimation.total)} · ${Number(r.estimation.inclus)} inclus · ${Number(r.estimation.factures)} facturé(s) · ${Number(r.estimation.deja)} déjà loué(s)</div>`:''}</div><label>Statut <select ${isReadOnly()?'disabled':''} onchange="changerStatutService(${Number(r.id)},this.value,'${type}')">${['En attente','En cours','Traité','Refusé'].map(x=>`<option${r.statut===x?' selected':''}>${x}</option>`).join('')}</select></label></div>`).join(''):'<div class="empty">Aucune demande reçue depuis le site.</div>');
   }catch(e){box.textContent='Demandes du site indisponibles : '+e.message;}
 }
 async function changerStatutService(id,statut,type) {
-  try {const {data}=await sb.auth.getSession();const r=await fetch('/api/demandes-services',{method:'PATCH',headers:{Authorization:'Bearer '+data.session?.access_token,'Content-Type':'application/json'},body:JSON.stringify({id,statut})});if(!r.ok)throw Error();await loadSiteServices(type);}catch(e){alert('Statut non enregistré.');await loadSiteServices(type);}
+  try {const {data}=await sb.auth.getSession();const r=await fetch('/api/demandes?type=services',{method:'PATCH',headers:{Authorization:'Bearer '+data.session?.access_token,'Content-Type':'application/json'},body:JSON.stringify({id,statut})});if(!r.ok)throw Error();await loadSiteServices(type);}catch(e){alert('Statut non enregistré.');await loadSiteServices(type);}
 }
 
 async function loadSAL(){
