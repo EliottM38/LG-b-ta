@@ -812,8 +812,9 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
   </div>
 
   <div class="nav-group" id="navgrp-formulaires">
-    <button type="button" onclick="toggleNavGroup('navgrp-formulaires')" data-navgrp="sal,pole"><span class="nav-icon"><i class="fa-solid fa-file-lines"></i></span><span class="nav-label">Formulaires</span><i class="fa-solid fa-chevron-down caret"></i></button>
+    <button type="button" onclick="toggleNavGroup('navgrp-formulaires')" data-navgrp="sal,pole,demandes-location"><span class="nav-icon"><i class="fa-solid fa-file-lines"></i></span><span class="nav-label">Formulaires</span><i class="fa-solid fa-chevron-down caret"></i></button>
     <div class="nav-dropdown">
+      <button id="nav-demandes-location" data-page="demandes-location" onclick="showPage('demandes-location',this)"><span class="nav-icon"><i class="fa-solid fa-bus"></i></span><span class="nav-label">Demandes de location</span></button>
       <button id="nav-sal" data-page="sal" onclick="showPage('sal',this)"><span class="nav-icon"><i class="fa-solid fa-file-lines"></i></span><span class="nav-label">SAL</span></button>
       <button id="nav-pole" data-page="pole" onclick="showPage('pole',this)"><span class="nav-icon"><i class="fa-solid fa-file-lines"></i></span><span class="nav-label">Exploitation & Financement</span></button>
     </div>
@@ -1010,6 +1011,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
 <div class="page" id="page-formulaires-picker">
   <div class="page-header"><h1>Formulaires</h1></div>
   <div class="picker-grid">
+    <div class="picker-card" onclick="showPage('demandes-location',document.getElementById('nav-demandes-location'))"><div class="picker-icon"><i class="fa-solid fa-bus"></i></div><div class="picker-text"><div class="picker-title">Demandes de location</div><div class="picker-sub">Demandes de véhicules à traiter</div></div><i class="fa-solid fa-chevron-right chev"></i></div>
     <div class="picker-card" onclick="showPage('sal',document.getElementById('nav-sal'))">
       <div class="picker-icon"><i class="fa-solid fa-file-lines"></i></div>
       <div class="picker-text"><div class="picker-title">SAL</div><div class="picker-sub">Signalements d'avaries / litiges</div></div>
@@ -1022,6 +1024,8 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
     </div>
   </div>
 </div>
+
+<div class="page" id="page-demandes-location"><div class="page-header"><h1>Demandes de location</h1></div><p>Demandes reçues depuis le site public. Les montants indiqués sont des estimations avant promotion et vérification.</p><div id="liste-demandes-location"></div></div>
 
 <div class="page" id="page-factures">
   <div class="page-header">
@@ -1751,8 +1755,9 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
   </div>
   <div class="field"><label>Durée de facturation</label>
     <select id="d-duree" onchange="calcAllLines();calcDateFinFacture()">
-      <option value="semaine">Par semaine</option>
-      <option value="mois">Par mois</option>
+      <option value="mixte">Semaines (mois de 4 semaines + semaines restantes)</option>
+      <option value="semaine">Par semaine (ancienne facturation)</option>
+      <option value="mois">Par mois (ancienne facturation)</option>
     </select>
   </div>
 
@@ -2002,15 +2007,16 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
       <option value="maintenance">Pôle Maintenance — Mécaniciens</option>
     </select>
   </div>
+  <div class="field"><label>Intérimaires déjà loués</label><input type="number" id="i-deja" value="0" min="0" step="1" oninput="calcInterim()"></div>
   <div class="row2">
     <div class="field"><label>Nombre de personnes *</label><input type="number" id="i-nb" value="1" min="1" oninput="calcInterim()"></div>
-    <div class="field"><label>Durée (Conduite uniquement)</label>
+    <div class="field"><label>Durée</label>
       <select id="i-duree" onchange="calcInterim()">
         <option value="semaine">Par semaine</option>
       </select>
     </div>
   </div>
-  <div class="field" id="i-nb-unites-wrap"><label>Nb de semaines (Conduite uniquement)</label>
+  <div class="field" id="i-nb-unites-wrap"><label>Nombre de semaines</label>
     <input type="number" id="i-nb-unites" oninput="calcInterim();calcDateFinInterim()" value="1" min="1" oninput="calcInterim()" placeholder="ex: 2">
   </div>
 
@@ -2270,13 +2276,13 @@ async function startApp(){
 }
 
 function showPage(id,btn){
-  if(currentUser?.role==='gestionnaire_parc' && !['home','factures','location-picker','site-public','plus-menu','sal'].includes(id)) return toast('Accès réservé à la location.');
+  if(currentUser?.role==='gestionnaire_parc' && !['home','factures','location-picker','site-public','plus-menu','sal','demandes-location'].includes(id)) return toast('Accès réservé à la location.');
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('nav button:not(.logout-btn), .mobile-tabbar button').forEach(b=>b.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
   document.querySelectorAll('[data-page="'+id+'"]').forEach(b=>b.classList.add('active'));
   const tabbarAliasMap={factures:'factures',interimaires:'factures','location-picker':'factures',
-    sal:'sal',pole:'sal','formulaires-picker':'sal',
+    sal:'sal',pole:'sal','demandes-location':'sal','formulaires-picker':'sal',
     objectifs:'plus-menu',historique:'plus-menu',cloud:'plus-menu',messages:'plus-menu',
     agenda:'plus-menu',tm:'plus-menu',acces:'plus-menu',rgpd:'plus-menu','site-public':'plus-menu'};
   const tabbarMatchId=tabbarAliasMap[id];
@@ -2299,6 +2305,7 @@ function showPage(id,btn){
   if(id==='objectifs')  loadObjectifs();
   if(id==='historique') loadHistorique();
   if(id==='sal')        loadSAL();
+  if(id==='demandes-location') loadDemandesLocation();
   if(id==='rgpd')       loadRGPDSelect();
   if(id==='tm')         loadTMPage();
   if(id==='pole')       loadPole();
@@ -2784,13 +2791,25 @@ const TARIFS_INIT = {
   carle:    { semaine:1500, mois:5000 },
 };
 const TLABEL = { minibus:'Minibus', midibus:'Midibus', standard:'Standard', articule:'Articulé', carle:'Car | LE' };
-const DLABEL = { semaine:'semaine', mois:'mois' };
+const DLABEL = { semaine:'semaine', mois:'mois', mixte:'semaine(s)' };
+function tarifPeriode(type, duree, n) { return duree === 'mixte' ? Math.floor(n / 4) * tarifVehicule(type, 'mois') + (n % 4) * tarifVehicule(type, 'semaine') : tarifVehicule(type, duree) * n; }
 // TARIFS est un objet PLAT (clés "minibus_s", "articule_m", ...) : pas de TARIFS[type][duree].
 function tarifVehicule(type, duree) {
   return TARIFS[type + (duree === 'mois' ? '_m' : '_s')] || 0;
 }
 const ULTIMATE_GRATUIT = 25; // nb véhicules gratuits tous types confondus
 
+let factureCatalogue = [];
+async function chargerPhotosFacture() {
+  try { const r=await fetch('/api/public-parc',{cache:'no-store'}); if(r.ok) { factureCatalogue=(await r.json()).models || []; lignesVehicules.forEach(l=>proposerPhotoFacture(l.id)); } } catch(e) { factureCatalogue=[]; }
+}
+function proposerPhotoFacture(id) {
+  const l=lignesVehicules.find(x=>x.id===id); if(!l || l.photoManuelle) return;
+  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const modele=norm(l.modele); if(!modele) return;
+  const match=factureCatalogue.find(m=>norm([m.marque,m.modele].join(' '))===modele || norm(m.modele)===modele);
+  if(match?.photos?.[0]) {l.photo=match.photos[0]; const el=document.getElementById('photo-facture-'+id); if(el) el.value=l.photo;}
+}
 let lignesVehicules = [];
 let ligneCounter = 0;
 let editFactureId = null;
@@ -2824,7 +2843,7 @@ function onMembreChange() {
 
 function addLigneVehicule() {
   const id = ++ligneCounter;
-  lignesVehicules.push({ id, type:'minibus', modele:'', nb:1, nbUnites:1, numerosParc:'' });
+  lignesVehicules.push({ id, type:'minibus', modele:'', nb:1, nbUnites:1, numerosParc:'', photo:'', photoManuelle:false });
   renderLignes();
 }
 
@@ -2837,6 +2856,8 @@ function updateLigne(id, field, value) {
   const l = lignesVehicules.find(x => x.id === id);
   if (l) {
     l[field] = field === 'nb' || field === 'nbUnites' ? parseInt(value)||1 : value;
+    if (field === 'photo') l.photoManuelle=true;
+    if (field === 'modele') proposerPhotoFacture(id);
     calcAllLines();
     if (field === 'nbUnites') calcDateFinFacture();
   }
@@ -2869,12 +2890,15 @@ function renderLignes() {
         <div class="field"><label>Nb véhicules *</label>
           <input type="number" value="${l.nb}" min="1" oninput="updateLigne(${l.id},'nb',this.value)">
         </div>
-        <div class="field"><label>Nb semaines/mois *</label>
+        <div class="field"><label>Durée (semaines en mode mixte) *</label>
           <input type="number" value="${l.nbUnites}" min="1" oninput="updateLigne(${l.id},'nbUnites',this.value)">
         </div>
       </div>
       <div class="field"><label>Numéros de parc</label>
         <input value="${l.numerosParc}" placeholder="ex: 1024, 1025" onchange="updateLigne(${l.id},'numerosParc',this.value)">
+      </div>
+      <div class="field"><label>Photo du véhicule (proposée selon le modèle, modifiable)</label>
+        <input type="url" id="photo-facture-${l.id}" value="${escHtml(l.photo||'')}" placeholder="URL d’une photo du parc Supabase ou Transport Manager" onchange="updateLigne(${l.id},'photo',this.value)">
       </div>
     </div>
   `).join('');
@@ -2918,7 +2942,7 @@ function calcAllLines() {
     const nbu     = l.nbUnites || 1;
     const g       = gratuitsParLigne[l.id] || 0;
     const payant  = nb - g;
-    const sousTotal = pu * payant * nbu;
+    const sousTotal = tarifPeriode(l.type, duree, nbu) * payant;
     totalGeneral += sousTotal;
 
     recap += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(13,31,78,.08)">
@@ -3040,6 +3064,7 @@ async function deletePromo(id){
 }
 
 function openAddFacture() {
+  chargerPhotosFacture();
   try {
     const sel = document.getElementById('d-membre');
     if (!sel) { alert('Erreur: élément d-membre introuvable'); return; }
@@ -3062,7 +3087,7 @@ function openAddFacture() {
     dd.min = tod();
     df.value = '';
     df.min = tod();
-    du.value = 'semaine';
+    du.value = 'mixte';
     ds.value = 'En attente';
     dn.value = '';
     onMembreChange();
@@ -3084,6 +3109,7 @@ async function saveFacture() {
   const df = document.getElementById('d-date-fin').value;
   if (!dd || !df) { alert('Les dates sont obligatoires.'); return; }
   if (!lignesVehicules.length) { alert('Ajoutez au moins un type de véhicule.'); return; }
+  if (document.getElementById('d-duree').value === 'mixte' && lignesVehicules.some(l => !Number.isInteger(l.nbUnites) || l.nbUnites < 1 || l.nbUnites > 16)) { alert('La durée doit être comprise entre 1 et 16 semaines.'); return; }
 
   const isUlt  = m.forfait === 'Ultimate';
   const duree  = document.getElementById('d-duree').value;
@@ -3102,10 +3128,10 @@ async function saveFacture() {
     const pu = tarifVehicule(l.type, duree);
     const nb = l.nb||1; const nbu = l.nbUnites||1;
     const g  = gratuitsParLigne[l.id]||0;
-    const st = pu*(nb-g)*nbu;
+    const st = tarifPeriode(l.type, duree, nbu)*(nb-g);
     total += st;
     return { type_key:l.type, type:TLABEL[l.type], modele:l.modele, nb, nbUnites:nbu,
-             numerosParc:l.numerosParc, prixUnitaire:pu, gratuits:g, sousTotal:st };
+             numerosParc:l.numerosParc, photo:contentUrl(l.photo), prixUnitaire:duree==='mixte'?tarifPeriode(l.type,duree,nbu):pu, gratuits:g, sousTotal:st };
   });
   // Promotions cochées : appliquées sur le sous-total véhicules
   const baseVeh = total;
@@ -3260,6 +3286,7 @@ function openAddInterim(){
     df.min=tod();
     pole.value='conduite';
     nb.value='1';
+    document.getElementById('i-deja').value='0';
     nbu.value='1';
     stat.value='En attente';
     notes.value='';
@@ -3294,36 +3321,24 @@ function calcInterim(){
   const m=membres.find(x=>x.id===id);
   const forfait=m?m.forfait:'Standard';
 
-  let poleLabel,pu;
-  if(pole==='conduite'){
-    poleLabel='Pôle Conduite — Conducteurs';
-    // Tarif par semaine
-    if(forfait==='Ultimate'&&nb<=30){pu=0;} // gratuit
-    else if(forfait==='Ultimate'){pu=500;} // Ultimate non-gratuit
-    else{pu=800;} // Standard
-  }else{
-    poleLabel='Pôle Maintenance — Mécaniciens';
-    // Tarif par jour
-    if(forfait==='Ultimate'&&nb<=30){pu=0;} // gratuit
-    else if(forfait==='Ultimate'){pu=75;} // Ultimate non-gratuit
-    else{pu=150;} // Standard
-  }
-
-  const gratuit=(pu===0);
-  const total=gratuit?0:pu*nb*nbu;
+  const poleLabel=pole==='conduite'?'Pôle Conduite — Conducteurs':'Pôle Maintenance — Mécaniciens';
+  const deja=Math.max(0,parseInt(document.getElementById('i-deja').value,10)||0);
+  const inclus=forfait==='Ultimate'?Math.min(nb,Math.max(0,30-deja)):0;
+  const factures=nb-inclus, pu=800, gratuit=factures===0;
+  const total=pu*factures*nbu;
 
   document.getElementById('i-pole-label').textContent=poleLabel;
   document.getElementById('i-pu').textContent=fe(pu);
-  document.getElementById('i-nb-label').textContent=nb;
+  document.getElementById('i-nb-label').textContent=nb+' ('+factures+' facturé(s), '+inclus+' inclus)';
   document.getElementById('i-total-calc').textContent=gratuit?'GRATUIT':fe(total);
 
   // Afficher/masquer l'étiquette "prioritaire"
   const prioritaireLabel=document.getElementById('i-prioritaire-label');
-  const isUltimate=forfait==='Ultimate'&&nb<=30;
+  const isUltimate=forfait==='Ultimate'&&gratuit;
   if(prioritaireLabel)prioritaireLabel.style.display=isUltimate?'block':'none';
 
   // Sauvegarder le calcul en mémoire
-  window.interimCalc={pole,pu,nb,nbu,gratuit,total};
+  window.interimCalc={pole,pu,nb,nbu,gratuit,total,inclus,factures};
 }
 
 async function saveInterim(){
@@ -3346,10 +3361,10 @@ async function saveInterim(){
   const gratuit=calc.gratuit||false;
 
   // Vérifier si c'est "prioritaire" (Ultimate avec ≤30 personnes)
-  const prioritaire=m.forfait==='Ultimate'&&nb<=30;
+  const prioritaire=m.forfait==='Ultimate'&&gratuit;
 
-  const durKey=pole==='conduite'?'semaine':'jour';
-  const durLabel=pole==='conduite'?'semaine':'jour';
+  const durKey='semaine';
+  const durLabel='semaine';
 
   const rec={
     membre_id:mid,
@@ -3359,6 +3374,7 @@ async function saveInterim(){
     forfait:m.forfait,
     pole,
     nb_personnes:nb,
+    deja_interimaires:Math.max(0,parseInt(document.getElementById('i-deja').value,10)||0),
     nb_unites:nbu,
     duree_key:durKey,
     prix_unitaire:pu,
@@ -3497,12 +3513,13 @@ function buildFactureContent(d){
   if(!lignes||!lignes.length){
     lignes=[{type:d.type_vehicule||'—',type_key:d.type_key||'standard',modele:d.modele||'',nb:d.nb_vehicules||1,nbUnites:d.nb_unites||1,numerosParc:d.numeros_parc||'',prixUnitaire:d.prix_unitaire||0,gratuits:d.gratuit?(d.nb_vehicules||1):0,sousTotal:d.total||0}];
   }
-  const tRows=lignes.map(l=>`<tr class="${l.sousTotal===0?'hl':''}"><td><strong>${l.type||'—'}</strong>${l.modele?' ('+l.modele+')':''}</td><td>${l.prixUnitaire>0?fe(l.prixUnitaire)+' × '+(l.nbUnites||1)+' '+(d.duree_label||'sem.'):'—'}</td><td>${l.nb||1} véh.${l.gratuits>0?' ('+l.gratuits+' gratuit(s))':''}</td><td>${l.numerosParc||'—'}</td><td><strong>${l.sousTotal===0?'Gratuit':fe(l.sousTotal)}</strong></td></tr>`).join('');
+  const tRows=lignes.map(l=>`<tr class="${l.sousTotal===0?'hl':''}"><td><strong>${l.type||'—'}</strong>${l.modele?' ('+l.modele+')':''}</td><td>${l.prixUnitaire>0?(d.duree_key==='mixte'?fe(l.prixUnitaire)+' / véhicule pour '+(l.nbUnites||1)+' sem.':fe(l.prixUnitaire)+' × '+(l.nbUnites||1)+' '+(d.duree_label||'sem.')):'—'}</td><td>${l.nb||1} véh.${l.gratuits>0?' ('+l.gratuits+' gratuit(s))':''}</td><td>${l.numerosParc||'—'}</td><td><strong>${l.sousTotal===0?'Gratuit':fe(l.sousTotal)}</strong></td></tr>`).join('');
+  const photos=lignes.filter(l=>contentUrl(l.photo)).map(l=>`<div style="display:inline-block;width:180px;margin:8px;vertical-align:top"><img crossorigin="anonymous" src="/api/facture-photo?url=${encodeURIComponent(contentUrl(l.photo))}" alt="" style="width:180px;height:110px;object-fit:cover;border-radius:6px"><div>${escHtml(l.modele||l.type||'Véhicule')}</div></div>`).join('');
   const pRows=promos.map(pr=>`<tr class="promo"><td colspan="4"><strong>Promotion : ${escHtml(pr.titre)}</strong> (${promoLabel(pr)})</td><td><strong>−${fe(pr.montant)}</strong></td></tr>`).join('');
   const resumeVeh=lignes.map(l=>`${l.nb||1} × ${l.type||'—'}`).join(', ');
   const gratuitUlt=d.gratuit||lignes.every(l=>l.sousTotal===0);
 
-  return `<div class="pdf"><div class="pdf-header"><div class="pdf-logo-wrap"><img class="pdf-logo-img" src="${LOGO}" alt="Lutèce Group"><div class="pdf-logo-texts"><div class="pdf-logo-name">LUTÈCE<span>GROUP</span></div></div></div><div class="pdf-ref-block"><div class="pdf-ref-num">Facture #${String(d.id).padStart(3,'0')}</div><div class="pdf-ref-label">Contrat de location de véhicules</div><div class="pdf-statut-pill" style="background:${sc.bg};color:${sc.cl}">${d.statut}</div></div></div><div class="pdf-bar"><div class="pdf-bar-item"><div class="pdf-bar-lbl">Date de demande</div><div class="pdf-bar-val">${fd(d.date_creation)}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Date de traitement</div><div class="pdf-bar-val">${d.date_traitement?fd(d.date_traitement):'En attente'}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Début de location</div><div class="pdf-bar-val">${fd(d.date_debut)}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Fin de location</div><div class="pdf-bar-val">${fd(d.date_fin)}</div></div></div><div class="pdf-body"><div class="pdf-stitle">Informations membre</div><div class="pdf-fields"><div class="pdf-field"><div class="pdf-field-lbl">Pseudo jeu</div><div class="pdf-field-val">${d.membre_pseudo||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Pseudo forum</div><div class="pdf-field-val">${d.membre_forum||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Niveau</div><div class="pdf-field-val">${d.niveau||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Forfait alliance</div><div class="pdf-field-val">${badge}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Bus déjà loués</div><div class="pdf-field-val">${d.bus_deja_loues||0} véhicule(s)</div></div></div><div class="pdf-stitle">Détail des véhicules loués</div><table class="pdf-table"><thead><tr><th>Type</th><th>Prix unitaire</th><th>Quantité</th><th>N° Parc</th><th>Sous-total</th></tr></thead><tbody>${tRows}${pRows}</tbody></table><div class="pdf-total"><div class="pdf-total-left"><div class="ptl">Durée : ${d.duree_label||'semaine'} · ${resumeVeh}</div>${gratuitUlt?'<div class="ptg">Forfait Ultimate — Gratuité appliquée</div>':''}${promos.length&&!gratuitUlt?'<div class="ptg">Promotion(s) appliquée(s) : '+promos.map(pr=>escHtml(pr.titre)).join(', ')+'</div>':''}</div><div class="pdf-total-amount">${gratuitUlt?'0 €':fe(d.total||0)}</div></div>${d.notes?`<div class="pdf-stitle" style="margin-top:20px">Notes & Conditions</div><div class="pdf-notes-box">${d.notes}</div>`:''}</div><div class="pdf-footer"><span>Créée le ${fd(tod())} · Facture #${String(d.id).padStart(3,'0')}</span></div></div>`;
+  return `<div class="pdf"><div class="pdf-header"><div class="pdf-logo-wrap"><img class="pdf-logo-img" src="${LOGO}" alt="Lutèce Group"><div class="pdf-logo-texts"><div class="pdf-logo-name">LUTÈCE<span>GROUP</span></div></div></div><div class="pdf-ref-block"><div class="pdf-ref-num">Facture #${String(d.id).padStart(3,'0')}</div><div class="pdf-ref-label">Contrat de location de véhicules</div><div class="pdf-statut-pill" style="background:${sc.bg};color:${sc.cl}">${d.statut}</div></div></div><div class="pdf-bar"><div class="pdf-bar-item"><div class="pdf-bar-lbl">Date de demande</div><div class="pdf-bar-val">${fd(d.date_creation)}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Date de traitement</div><div class="pdf-bar-val">${d.date_traitement?fd(d.date_traitement):'En attente'}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Début de location</div><div class="pdf-bar-val">${fd(d.date_debut)}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Fin de location</div><div class="pdf-bar-val">${fd(d.date_fin)}</div></div></div><div class="pdf-body"><div class="pdf-stitle">Informations membre</div><div class="pdf-fields"><div class="pdf-field"><div class="pdf-field-lbl">Pseudo jeu</div><div class="pdf-field-val">${d.membre_pseudo||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Pseudo forum</div><div class="pdf-field-val">${d.membre_forum||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Niveau</div><div class="pdf-field-val">${d.niveau||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Forfait alliance</div><div class="pdf-field-val">${badge}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Bus déjà loués</div><div class="pdf-field-val">${d.bus_deja_loues||0} véhicule(s)</div></div></div><div class="pdf-stitle">Détail des véhicules loués</div><table class="pdf-table"><thead><tr><th>Type</th><th>Prix unitaire</th><th>Quantité</th><th>N° Parc</th><th>Sous-total</th></tr></thead><tbody>${tRows}${pRows}</tbody></table>${photos ? `<div class="pdf-stitle">Véhicules loués</div><div>${photos}</div>` : ''}<div class="pdf-total"><div class="pdf-total-left"><div class="ptl">Durée : ${d.duree_label||'semaine'} · ${resumeVeh}</div>${gratuitUlt?'<div class="ptg">Forfait Ultimate — Gratuité appliquée</div>':''}${promos.length&&!gratuitUlt?'<div class="ptg">Promotion(s) appliquée(s) : '+promos.map(pr=>escHtml(pr.titre)).join(', ')+'</div>':''}</div><div class="pdf-total-amount">${gratuitUlt?'0 €':fe(d.total||0)}</div></div>${d.notes?`<div class="pdf-stitle" style="margin-top:20px">Notes & Conditions</div><div class="pdf-notes-box">${d.notes}</div>`:''}</div><div class="pdf-footer"><span>Créée le ${fd(tod())} · Facture #${String(d.id).padStart(3,'0')}</span></div></div>`;
 }
 
 function buildInterimContent(d){
@@ -3510,7 +3527,7 @@ function buildInterimContent(d){
   const pole=d.pole==='conduite'?'Pôle Conduite — Conducteurs':'Pôle Maintenance — Mécaniciens';
   const badge=d.forfait==='Ultimate'?'<span class="pdf-badge ult">Ultimate</span>':'<span class="pdf-badge std">Standard</span>';
 
-  return `<div class="pdf"><div class="pdf-header"><div class="pdf-logo-wrap"><img class="pdf-logo-img" src="${LOGO}" alt="Lutèce Group"><div class="pdf-logo-texts"><div class="pdf-logo-name">LUTÈCE<span>GROUP</span></div></div></div><div class="pdf-ref-block"><div class="pdf-ref-num">Demande #${String(d.id).padStart(3,'0')}</div><div class="pdf-ref-label">${pole}</div><div class="pdf-statut-pill" style="background:${sc.bg};color:${sc.cl}">${d.statut}</div></div></div><div class="pdf-bar"><div class="pdf-bar-item"><div class="pdf-bar-lbl">Date de demande</div><div class="pdf-bar-val">${fd(d.date_creation)}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Date de traitement</div><div class="pdf-bar-val">${d.date_traitement?fd(d.date_traitement):'En attente'}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Début de mission</div><div class="pdf-bar-val">${fd(d.date_debut)}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Fin de mission</div><div class="pdf-bar-val">${fd(d.date_fin)}</div></div></div><div class="pdf-body"><div class="pdf-stitle">Informations membre</div><div class="pdf-fields"><div class="pdf-field"><div class="pdf-field-lbl">Pseudo jeu</div><div class="pdf-field-val">${d.membre_pseudo||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Pseudo forum</div><div class="pdf-field-val">${d.membre_forum||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Niveau</div><div class="pdf-field-val">${d.niveau||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Forfait alliance</div><div class="pdf-field-val">${badge}</div></div></div><div class="pdf-stitle">Détail de la mission</div><div class="pdf-fields"><div class="pdf-field"><div class="pdf-field-lbl">Type de personnel</div><div class="pdf-field-val">${pole}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Nombre de personnes</div><div class="pdf-field-val">${d.nb_personnes} personne(s)</div></div><div class="pdf-field"><div class="pdf-field-lbl">Durée</div><div class="pdf-field-val">${d.nb_unites||1} ${d.duree_key==='semaine'?'semaine(s)':'jour(s)'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Période</div><div class="pdf-field-val">${fd(d.date_debut)} → ${fd(d.date_fin)}</div></div>${d.prioritaire?'<div class="pdf-field"><div class="pdf-field-lbl">Priorité</div><div class="pdf-field-val" style="color:#166534"><i class="fa-solid fa-star"></i> Prise en charge sous 72h</div></div>':''}</div><div class="pdf-stitle">Tarification</div><table class="pdf-table"><thead><tr><th>Type</th><th>Prix unitaire</th><th>Quantité</th><th>Sous-total</th></tr></thead><tbody><tr class="${d.gratuit?'hl':''}"><td>${pole}</td><td>${d.gratuit?'Gratuit':fe(d.prix_unitaire)}</td><td>${d.nb_personnes} × ${d.nb_unites||1} ${d.duree_key==='semaine'?'sem.':'j.'}</td><td><strong>${d.gratuit?'Gratuit':fe(d.total)}</strong></td></tr></tbody></table><div class="pdf-total"><div class="pdf-total-left"><div class="ptl">${pole}</div>${d.gratuit?'<div class="ptg">Forfait Ultimate — Gratuité appliquée</div>':''}</div><div class="pdf-total-amount">${d.gratuit?'0 €':fe(d.total)}</div></div>${d.notes?`<div class="pdf-stitle" style="margin-top:20px">Notes</div><div class="pdf-notes-box">${d.notes}</div>`:''}</div><div class="pdf-footer"><span>Créée le ${fd(tod())} · Demande #${String(d.id).padStart(3,'0')}</span></div></div>`;
+  return `<div class="pdf"><div class="pdf-header"><div class="pdf-logo-wrap"><img class="pdf-logo-img" src="${LOGO}" alt="Lutèce Group"><div class="pdf-logo-texts"><div class="pdf-logo-name">LUTÈCE<span>GROUP</span></div></div></div><div class="pdf-ref-block"><div class="pdf-ref-num">Demande #${String(d.id).padStart(3,'0')}</div><div class="pdf-ref-label">${pole}</div><div class="pdf-statut-pill" style="background:${sc.bg};color:${sc.cl}">${d.statut}</div></div></div><div class="pdf-bar"><div class="pdf-bar-item"><div class="pdf-bar-lbl">Date de demande</div><div class="pdf-bar-val">${fd(d.date_creation)}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Date de traitement</div><div class="pdf-bar-val">${d.date_traitement?fd(d.date_traitement):'En attente'}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Début de mission</div><div class="pdf-bar-val">${fd(d.date_debut)}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Fin de mission</div><div class="pdf-bar-val">${fd(d.date_fin)}</div></div></div><div class="pdf-body"><div class="pdf-stitle">Informations membre</div><div class="pdf-fields"><div class="pdf-field"><div class="pdf-field-lbl">Pseudo jeu</div><div class="pdf-field-val">${d.membre_pseudo||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Pseudo forum</div><div class="pdf-field-val">${d.membre_forum||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Niveau</div><div class="pdf-field-val">${d.niveau||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Forfait alliance</div><div class="pdf-field-val">${badge}</div></div></div><div class="pdf-stitle">Détail de la mission</div><div class="pdf-fields"><div class="pdf-field"><div class="pdf-field-lbl">Type de personnel</div><div class="pdf-field-val">${pole}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Nombre de personnes</div><div class="pdf-field-val">${d.nb_personnes} personne(s)</div></div><div class="pdf-field"><div class="pdf-field-lbl">Durée</div><div class="pdf-field-val">${d.nb_unites||1} ${d.duree_key==='semaine'?'semaine(s)':'jour(s)'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Période</div><div class="pdf-field-val">${fd(d.date_debut)} → ${fd(d.date_fin)}</div></div>${d.prioritaire?'<div class="pdf-field"><div class="pdf-field-lbl">Priorité</div><div class="pdf-field-val" style="color:#166534"><i class="fa-solid fa-star"></i> Prise en charge sous 72h</div></div>':''}</div><div class="pdf-stitle">Tarification</div><table class="pdf-table"><thead><tr><th>Type</th><th>Prix unitaire</th><th>Quantité</th><th>Sous-total</th></tr></thead><tbody><tr class="${d.gratuit?'hl':''}"><td>${pole}</td><td>${d.gratuit?'Gratuit':fe(d.prix_unitaire)}</td><td>${d.nb_personnes} personne(s)${d.prix_unitaire>0 && d.total>0 ? ' dont '+Math.round(d.total/d.prix_unitaire/(d.nb_unites||1))+' facturée(s)' : ''} × ${d.nb_unites||1} ${d.duree_key==='semaine'?'sem.':'j.'}</td><td><strong>${d.gratuit?'Gratuit':fe(d.total)}</strong></td></tr></tbody></table><div class="pdf-total"><div class="pdf-total-left"><div class="ptl">${pole}</div>${d.gratuit?'<div class="ptg">Forfait Ultimate — Gratuité appliquée</div>':''}</div><div class="pdf-total-amount">${d.gratuit?'0 €':fe(d.total)}</div></div>${d.notes?`<div class="pdf-stitle" style="margin-top:20px">Notes</div><div class="pdf-notes-box">${d.notes}</div>`:''}</div><div class="pdf-footer"><span>Créée le ${fd(tod())} · Demande #${String(d.id).padStart(3,'0')}</span></div></div>`;
 }
 
 // Rend un bloc HTML "facture" dans un canvas via html2canvas (réutilisé pour téléchargement ET pour l'hébergement)
@@ -3670,6 +3687,28 @@ async function saveProfil(){
   document.getElementById('p-pass-confirm').value='';
 }
 
+async function demandesLocationApi(method='GET', body) {
+  const {data} = await sb.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error('Session expirée');
+  const r = await fetch('/api/demandes-location', {method, headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {})});
+  const payload = await r.json();
+  if (!r.ok) throw new Error(payload.error || 'Erreur de chargement');
+  return payload.rows;
+}
+async function loadDemandesLocation() {
+  const el=document.getElementById('liste-demandes-location'); el.textContent='Chargement…';
+  try {
+    const rows=await demandesLocationApi();
+    if (!rows.length) { el.innerHTML='<div class="empty">Aucune demande de location.</div>'; return; }
+    el.innerHTML=rows.map(r=>`<div class="card" style="margin:16px 0"><h3>Demande #${Number(r.id)} — ${escHtml(r.pseudo_jeu)}</h3><p>Forum : ${escHtml(r.pseudo_forum)} · ${escHtml(r.forfait)} · ${Number(r.deja_loues)} véhicule(s) déjà loué(s)</p><p>Du ${escHtml(r.date_debut)} au ${escHtml(r.date_fin)}</p><p>${(Array.isArray(r.vehicules)?r.vehicules:[]).map(v=>escHtml(v.label || v.ref || '')).join(' · ')}</p><p>Estimation : ${r.estimation && Number.isFinite(r.estimation.total) ? fe(r.estimation.total) : 'à vérifier'}</p><label>Statut <select onchange="changerStatutDemandeLocation(${Number(r.id)},this.value)">${['En attente','En cours','Traité','Refusé'].map(x=>`<option${r.statut===x?' selected':''}>${x}</option>`).join('')}</select></label></div>`).join('');
+  } catch(e) { el.textContent='Impossible de charger les demandes : '+e.message; }
+}
+async function changerStatutDemandeLocation(id,statut) {
+  try { await demandesLocationApi('PATCH',{id,statut}); await loadDemandesLocation(); }
+  catch(e) { alert('Statut non enregistré : '+e.message); await loadDemandesLocation(); }
+}
+
 // ============================================================
 // GOOGLE FORMS — SAL & PÔLE
 // ============================================================
@@ -3681,10 +3720,27 @@ function demandeId(prefix,rows,r){
   return prefix+'-'+String(i+1).padStart(3,'0');
 }
 
+async function loadSiteServices(type) {
+  const page=document.getElementById('page-'+type); let box=document.getElementById('site-services-'+type);
+  if(!box){box=document.createElement('section');box.id='site-services-'+type;page.insertBefore(box,document.getElementById(type==='sal'?'liste-sal':'liste-pole'));}
+  box.textContent='Chargement des demandes du site…';
+  try {
+    const {data}=await sb.auth.getSession(), token=data.session?.access_token;
+    if(!token)throw Error('Session expirée');
+    const response=await fetch('/api/demandes-services',{headers:{Authorization:'Bearer '+token}});const result=await response.json();if(!response.ok)throw Error(result.error||'Chargement impossible');
+    const rows=result.rows.filter(x=>x.type===type);
+    box.innerHTML='<h3>Demandes reçues depuis le site</h3>'+(rows.length?rows.map(r=>`<div class="fact-card"><div class="fact-title">Demande site #${Number(r.id)}</div><div class="fact-meta">${escHtml(new Date(r.created_at).toLocaleString('fr-FR'))}</div><div class="fact-body">${(Array.isArray(r.reponses)?r.reponses:[]).filter(a=>a.value).map(a=>`<div><strong>${escHtml(a.label)} :</strong> ${escHtml(a.value)}</div>`).join('')}${r.estimation?`<div><strong>Devis estimé :</strong> ${fe(r.estimation.total)} · ${Number(r.estimation.inclus)} inclus · ${Number(r.estimation.factures)} facturé(s) · ${Number(r.estimation.deja)} déjà loué(s)</div>`:''}</div><label>Statut <select ${isReadOnly()?'disabled':''} onchange="changerStatutService(${Number(r.id)},this.value,'${type}')">${['En attente','En cours','Traité','Refusé'].map(x=>`<option${r.statut===x?' selected':''}>${x}</option>`).join('')}</select></label></div>`).join(''):'<div class="empty">Aucune demande reçue depuis le site.</div>');
+  }catch(e){box.textContent='Demandes du site indisponibles : '+e.message;}
+}
+async function changerStatutService(id,statut,type) {
+  try {const {data}=await sb.auth.getSession();const r=await fetch('/api/demandes-services',{method:'PATCH',headers:{Authorization:'Bearer '+data.session?.access_token,'Content-Type':'application/json'},body:JSON.stringify({id,statut})});if(!r.ok)throw Error();await loadSiteServices(type);}catch(e){alert('Statut non enregistré.');await loadSiteServices(type);}
+}
+
 async function loadSAL(){
   document.getElementById('liste-sal').innerHTML='<div class="empty">Chargement...</div>';
   try{
     if(!(await loadStatutsAndNotes())) throw new Error('Les statuts enregistrés ne sont pas accessibles. Aucun statut n’a été modifié : vérifiez les règles RLS.');
+    await loadSiteServices('sal');
     const text=await fetchCSV(SAL_CSV_URL);
     const rows=parseCSV(text);
     window._salRows=rows;
@@ -3698,6 +3754,7 @@ async function loadPole(){
   document.getElementById('liste-pole').innerHTML='<div class="empty">Chargement...</div>';
   try{
     if(!(await loadStatutsAndNotes())) throw new Error('Les statuts enregistrés ne sont pas accessibles. Aucun statut n’a été modifié : vérifiez les règles RLS.');
+    await loadSiteServices('pole');
     const text=await fetchCSV(POLE_CSV_URL);
     poleData=parseCSV(text);
     filterPole();
@@ -4058,6 +4115,7 @@ async function loadConfigUI() {
 // ============================================================
 
 function openEditFacture(id) {
+  chargerPhotosFacture();
   const d = factures.find(x => x.id === id); if (!d) return;
   editFactureId = id;
   const sel = document.getElementById('d-membre');
@@ -4078,7 +4136,7 @@ function openEditFacture(id) {
     const lignes = sp.veh;
     if (lignes && lignes.length) {
       lignes.forEach(l => {
-        lignesVehicules.push({ id: ++ligneCounter, type: l.type_key||'standard', modele: l.modele||'', nb: l.nb||1, nbUnites: l.nbUnites||1, numerosParc: l.numerosParc||'' });
+        lignesVehicules.push({ id: ++ligneCounter, type: l.type_key||'standard', modele: l.modele||'', nb: l.nb||1, nbUnites: l.nbUnites||1, numerosParc: l.numerosParc||'', photo:l.photo||'', photoManuelle:!!l.photo });
       });
     }
   } catch(e) {}
@@ -4112,6 +4170,7 @@ function openEditInterim(id) {
   document.getElementById('i-modal-title').textContent = 'Modifier la demande #' + String(d.id).padStart(3,'0');
   document.getElementById('i-pole').value    = d.pole        || 'conduite';
   document.getElementById('i-nb').value      = d.nb_personnes|| 1;
+  document.getElementById('i-deja').value = d.deja_interimaires || 0;
   document.getElementById('i-nb-unites').value = d.nb_unites || 1;
   document.getElementById('i-date-debut').value = d.date_debut || '';
   document.getElementById('i-date-debut').min   = tod();
@@ -4140,7 +4199,7 @@ function calcDateFin(dateDebutId, dateFinId, dureeKey, nbUnites) {
   // Date "utilitaire" ancrée à midi UTC : les calculs jour/mois ne franchissent jamais
   // minuit dans un fuseau voisin, donc aucun risque de glisser sur le jour d'avant/après.
   let fin = new Date(Date.UTC(y, mo, d, 12));
-  if (dureeKey === 'semaine') {
+  if (dureeKey === 'semaine' || dureeKey === 'mixte') {
     fin.setUTCDate(fin.getUTCDate() + n * 7);
   } else if (dureeKey === 'mois') {
     fin.setUTCMonth(fin.getUTCMonth() + n);
@@ -4169,7 +4228,7 @@ function calcDateFinFacture() {
 function calcDateFinInterim() {
   const pole = document.getElementById('i-pole').value;
   const nb = parseInt(document.getElementById('i-nb-unites').value) || 1;
-  const duree = pole === 'conduite' ? 'semaine' : 'jour';
+  const duree = 'semaine';
   calcDateFin('i-date-debut', 'i-date-fin', duree, nb);
 }
 
