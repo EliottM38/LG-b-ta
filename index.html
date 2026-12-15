@@ -1644,9 +1644,9 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
   </div>
 
   <div class="card" id="card-promos" style="margin-top:24px;display:none">
-    <div class="card-header"><span class="card-title"><i class="fa-solid fa-tags"></i> Promotions — Location</span></div>
+    <div class="card-header"><span class="card-title"><i class="fa-solid fa-tags"></i> Promotions — Location et intérimaires</span></div>
     <div style="padding:20px">
-      <p style="font-size:13px;color:var(--text-sec);margin-bottom:16px">Créez des promotions (en % ou en €). Lors de la création d'une facture, le staff coche celles à appliquer et le total se recalcule automatiquement.</p>
+      <p style="font-size:13px;color:var(--text-sec);margin-bottom:16px">Programmez les promotions par service. Elles s’appliquent à la date de début de location ; les remises en pourcentage portent sur le montant initial, puis les montants fixes sont déduits.</p>
       <div id="promos-list" style="margin-bottom:16px"></div>
       <div class="pdf-stitle" style="margin:16px 0 10px"><i class="fa-solid fa-plus"></i> Nouvelle promotion</div>
       <div class="field"><label>Intitulé *</label><input type="text" id="promo-titre" placeholder="ex: Promo été 2026" maxlength="80"></div>
@@ -1656,6 +1656,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
         </div>
         <div class="field"><label>Valeur *</label><input type="number" id="promo-valeur" min="0" step="any" placeholder="ex: 10"></div>
       </div>
+      <div class="row2"><div class="field"><label>Début *</label><input id="promo-debut" type="date"></div><div class="field"><label>Fin *</label><input id="promo-fin" type="date"></div></div><div class="field"><label>Service concerné</label><select id="promo-service"><option value="vehicules">Location de véhicules</option><option value="interim">Intérimaires</option><option value="les-deux">Les deux</option></select></div>
       <button class="btn btn-primary" onclick="addPromo()" style="margin-top:8px"><i class="fa-solid fa-plus"></i> Ajouter la promotion</button>
       <div id="promos-result" style="margin-top:10px;font-size:13px;font-weight:600"></div>
     </div>
@@ -1750,7 +1751,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
 
   <div class="sep">Période</div>
   <div class="row2">
-    <div class="field"><label>Date de début *</label><input type="date" id="d-date-debut"></div>
+    <div class="field"><label>Date de début *</label><input type="date" id="d-date-debut" onchange="actualiserPromosFacture();calcDateFinFacture()"></div>
     <div class="field"><label>Date de fin *</label><input type="date" id="d-date-fin"></div>
   </div>
   <div class="field"><label>Durée de facturation</label>
@@ -2022,7 +2023,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
 
   <div class="sep">Période</div>
   <div class="row2">
-    <div class="field"><label>Date de début *</label><input type="date" id="i-date-debut"></div>
+    <div class="field"><label>Date de début *</label><input type="date" id="i-date-debut" onchange="calcInterim();calcDateFinInterim()"></div>
     <div class="field"><label>Date de fin *</label><input type="date" id="i-date-fin"></div>
   </div>
 
@@ -2982,6 +2983,10 @@ let promoSnapshots = {};          // promos déjà appliquées à une facture é
 
 function escHtml(t){ return String(t==null?'':t).replace(/&#(?:0*39|x0*27);|&apos;/gi,"'").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function promoLabel(p){ return p.type==='percent' ? '−'+p.valeur+' %' : '−'+fe(p.valeur); }
+function promoApplicable(p,service,date){return p.actif!==false&&(!p.debut||p.debut<=date)&&(!p.fin||p.fin>=date)&&((p.service||'vehicules')===service||p.service==='les-deux');}
+function promoTotal(base,service,date){const a=PROMOS.filter(p=>promoApplicable(p,service,date));const pct=a.filter(p=>p.type==='percent').reduce((n,p)=>n+Math.round(base*Number(p.valeur))/100,0);const fixed=a.filter(p=>p.type==='amount').reduce((n,p)=>n+Number(p.valeur),0);return Math.max(0,Math.round((base-pct-fixed)*100)/100);}
+function actualiserPromosFacture(){const date=document.getElementById('d-date-debut').value;selectedPromoIds=new Set(PROMOS.filter(p=>promoApplicable(p,'vehicules',date)).map(p=>p.id));renderPromoChecks();calcAllLines();}
+
 function availablePromos(){
   const list = PROMOS.filter(p => p.actif !== false);
   Object.values(promoSnapshots).forEach(sn => { if(!list.some(p => p.id === sn.id)) list.push(sn); });
@@ -3002,8 +3007,8 @@ function computePromos(base){
 function togglePromo(id, checked){ if(checked) selectedPromoIds.add(id); else selectedPromoIds.delete(id); calcAllLines(); }
 function renderPromoChecks(){
   const el = document.getElementById('fact-promos'); if(!el) return;
-  const list = availablePromos();
-  if(!list.length){ el.innerHTML = '<div style="font-size:12px;color:var(--text-muted)">Aucune promotion disponible (à créer dans Accès staff).</div>'; return; }
+  const date=document.getElementById('d-date-debut').value, list=availablePromos().filter(p=>promoApplicable(p,'vehicules',date)||!!promoSnapshots[p.id]);
+  if(!list.length){ el.innerHTML = '<div style="font-size:12px;color:var(--text-muted)">Aucune promotion applicable à cette date.</div>'; return; }
   el.innerHTML = list.map(p => `<label style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:6px;background:var(--off-white);border:1px solid var(--border-light);border-radius:10px;cursor:pointer;font-size:13px;min-height:44px">
     <input type="checkbox" ${selectedPromoIds.has(p.id)?'checked':''} onchange="togglePromo('${p.id}',this.checked)" style="width:18px;height:18px;flex-shrink:0">
     <span style="flex:1;font-weight:600">${escHtml(p.titre)}</span>
@@ -3030,7 +3035,7 @@ function renderPromosUI(){
   el.innerHTML = PROMOS.map(p => `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin-bottom:6px;background:var(--off-white);border:1px solid var(--border-light);border-radius:10px;${p.actif===false?'opacity:.55':''}">
     <span style="flex:1;min-width:140px;font-weight:700;font-size:13px">${escHtml(p.titre)}</span>
     <span class="badge b-ultimate">${promoLabel(p)}</span>
-    <span class="badge ${p.actif===false?'b-inactif':'b-actif'}">${p.actif===false?'Désactivée':'Active'}</span>
+    <span class="badge">${escHtml(p.service==='les-deux'?'Les deux':p.service==='interim'?'Intérimaires':'Véhicules')} · ${escHtml(p.debut||'sans début')} → ${escHtml(p.fin||'sans fin')}</span><span class="badge ${p.actif===false?'b-inactif':'b-actif'}">${p.actif===false?'Désactivée':'Active'}</span>
     <button class="btn btn-sm" onclick="togglePromoActive('${p.id}')">${p.actif===false?'Activer':'Désactiver'}</button>
     <button class="btn btn-sm btn-danger" onclick="deletePromo('${p.id}')" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
   </div>`).join('');
@@ -3042,7 +3047,9 @@ async function addPromo(){
   const valeur = parseFloat(document.getElementById('promo-valeur').value);
   if(!titre || !(valeur > 0)){ res.textContent = 'Intitulé et valeur (> 0) obligatoires.'; res.style.color = '#991b1b'; return; }
   if(type==='percent' && valeur > 100){ res.textContent = 'Un pourcentage ne peut pas dépasser 100.'; res.style.color = '#991b1b'; return; }
-  PROMOS.push({ id:'p'+Date.now().toString(36), titre, type, valeur, actif:true });
+  const debut=document.getElementById('promo-debut').value, fin=document.getElementById('promo-fin').value, service=document.getElementById('promo-service').value;
+  if(!debut||!fin||debut>fin){res.textContent='Indiquez une période valide.';res.style.color='#991b1b';return;}
+  PROMOS.push({ id:'p'+Date.now().toString(36), titre, type, valeur, debut, fin, service, actif:true });
   if(await savePromos()){
     document.getElementById('promo-titre').value = ''; document.getElementById('promo-valeur').value = '';
     res.textContent = '✓ Promotion ajoutée'; res.style.color = '#166534';
@@ -3085,6 +3092,7 @@ function openAddFacture() {
     if (!dd||!df||!du||!ds||!dn) { alert('Erreur: champs manquants dans le modal facture'); return; }
     dd.value = tod();
     dd.min = tod();
+    actualiserPromosFacture();
     df.value = '';
     df.min = tod();
     du.value = 'mixte';
@@ -3325,7 +3333,7 @@ function calcInterim(){
   const deja=Math.max(0,parseInt(document.getElementById('i-deja').value,10)||0);
   const inclus=forfait==='Ultimate'?Math.min(nb,Math.max(0,30-deja)):0;
   const factures=nb-inclus, pu=800, gratuit=factures===0;
-  const total=pu*factures*nbu;
+  const total=promoTotal(pu*factures*nbu,'interim',document.getElementById('i-date-debut').value);
 
   document.getElementById('i-pole-label').textContent=poleLabel;
   document.getElementById('i-pu').textContent=fe(pu);
@@ -3527,7 +3535,7 @@ function buildInterimContent(d){
   const pole=d.pole==='conduite'?'Pôle Conduite — Conducteurs':'Pôle Maintenance — Mécaniciens';
   const badge=d.forfait==='Ultimate'?'<span class="pdf-badge ult">Ultimate</span>':'<span class="pdf-badge std">Standard</span>';
 
-  return `<div class="pdf"><div class="pdf-header"><div class="pdf-logo-wrap"><img class="pdf-logo-img" src="${LOGO}" alt="Lutèce Group"><div class="pdf-logo-texts"><div class="pdf-logo-name">LUTÈCE<span>GROUP</span></div></div></div><div class="pdf-ref-block"><div class="pdf-ref-num">Demande #${String(d.id).padStart(3,'0')}</div><div class="pdf-ref-label">${pole}</div><div class="pdf-statut-pill" style="background:${sc.bg};color:${sc.cl}">${d.statut}</div></div></div><div class="pdf-bar"><div class="pdf-bar-item"><div class="pdf-bar-lbl">Date de demande</div><div class="pdf-bar-val">${fd(d.date_creation)}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Date de traitement</div><div class="pdf-bar-val">${d.date_traitement?fd(d.date_traitement):'En attente'}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Début de mission</div><div class="pdf-bar-val">${fd(d.date_debut)}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Fin de mission</div><div class="pdf-bar-val">${fd(d.date_fin)}</div></div></div><div class="pdf-body"><div class="pdf-stitle">Informations membre</div><div class="pdf-fields"><div class="pdf-field"><div class="pdf-field-lbl">Pseudo jeu</div><div class="pdf-field-val">${d.membre_pseudo||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Pseudo forum</div><div class="pdf-field-val">${d.membre_forum||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Niveau</div><div class="pdf-field-val">${d.niveau||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Forfait alliance</div><div class="pdf-field-val">${badge}</div></div></div><div class="pdf-stitle">Détail de la mission</div><div class="pdf-fields"><div class="pdf-field"><div class="pdf-field-lbl">Type de personnel</div><div class="pdf-field-val">${pole}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Nombre de personnes</div><div class="pdf-field-val">${d.nb_personnes} personne(s)</div></div><div class="pdf-field"><div class="pdf-field-lbl">Durée</div><div class="pdf-field-val">${d.nb_unites||1} ${d.duree_key==='semaine'?'semaine(s)':'jour(s)'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Période</div><div class="pdf-field-val">${fd(d.date_debut)} → ${fd(d.date_fin)}</div></div>${d.prioritaire?'<div class="pdf-field"><div class="pdf-field-lbl">Priorité</div><div class="pdf-field-val" style="color:#166534"><i class="fa-solid fa-star"></i> Prise en charge sous 72h</div></div>':''}</div><div class="pdf-stitle">Tarification</div><table class="pdf-table"><thead><tr><th>Type</th><th>Prix unitaire</th><th>Quantité</th><th>Sous-total</th></tr></thead><tbody><tr class="${d.gratuit?'hl':''}"><td>${pole}</td><td>${d.gratuit?'Gratuit':fe(d.prix_unitaire)}</td><td>${d.nb_personnes} personne(s)${d.prix_unitaire>0 && d.total>0 ? ' dont '+Math.round(d.total/d.prix_unitaire/(d.nb_unites||1))+' facturée(s)' : ''} × ${d.nb_unites||1} ${d.duree_key==='semaine'?'sem.':'j.'}</td><td><strong>${d.gratuit?'Gratuit':fe(d.total)}</strong></td></tr></tbody></table><div class="pdf-total"><div class="pdf-total-left"><div class="ptl">${pole}</div>${d.gratuit?'<div class="ptg">Forfait Ultimate — Gratuité appliquée</div>':''}</div><div class="pdf-total-amount">${d.gratuit?'0 €':fe(d.total)}</div></div>${d.notes?`<div class="pdf-stitle" style="margin-top:20px">Notes</div><div class="pdf-notes-box">${d.notes}</div>`:''}</div><div class="pdf-footer"><span>Créée le ${fd(tod())} · Demande #${String(d.id).padStart(3,'0')}</span></div></div>`;
+  return `<div class="pdf"><div class="pdf-header"><div class="pdf-logo-wrap"><img class="pdf-logo-img" src="${LOGO}" alt="Lutèce Group"><div class="pdf-logo-texts"><div class="pdf-logo-name">LUTÈCE<span>GROUP</span></div></div></div><div class="pdf-ref-block"><div class="pdf-ref-num">Demande #${String(d.id).padStart(3,'0')}</div><div class="pdf-ref-label">${pole}</div><div class="pdf-statut-pill" style="background:${sc.bg};color:${sc.cl}">${d.statut}</div></div></div><div class="pdf-bar"><div class="pdf-bar-item"><div class="pdf-bar-lbl">Date de demande</div><div class="pdf-bar-val">${fd(d.date_creation)}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Date de traitement</div><div class="pdf-bar-val">${d.date_traitement?fd(d.date_traitement):'En attente'}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Début de mission</div><div class="pdf-bar-val">${fd(d.date_debut)}</div></div><div class="pdf-bar-item"><div class="pdf-bar-lbl">Fin de mission</div><div class="pdf-bar-val">${fd(d.date_fin)}</div></div></div><div class="pdf-body"><div class="pdf-stitle">Informations membre</div><div class="pdf-fields"><div class="pdf-field"><div class="pdf-field-lbl">Pseudo jeu</div><div class="pdf-field-val">${d.membre_pseudo||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Pseudo forum</div><div class="pdf-field-val">${d.membre_forum||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Niveau</div><div class="pdf-field-val">${d.niveau||'—'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Forfait alliance</div><div class="pdf-field-val">${badge}</div></div></div><div class="pdf-stitle">Détail de la mission</div><div class="pdf-fields"><div class="pdf-field"><div class="pdf-field-lbl">Type de personnel</div><div class="pdf-field-val">${pole}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Nombre de personnes</div><div class="pdf-field-val">${d.nb_personnes} personne(s)</div></div><div class="pdf-field"><div class="pdf-field-lbl">Durée</div><div class="pdf-field-val">${d.nb_unites||1} ${d.duree_key==='semaine'?'semaine(s)':'jour(s)'}</div></div><div class="pdf-field"><div class="pdf-field-lbl">Période</div><div class="pdf-field-val">${fd(d.date_debut)} → ${fd(d.date_fin)}</div></div>${d.prioritaire?'<div class="pdf-field"><div class="pdf-field-lbl">Priorité</div><div class="pdf-field-val" style="color:#166534"><i class="fa-solid fa-star"></i> Prise en charge sous 72h</div></div>':''}</div><div class="pdf-stitle">Tarification</div><table class="pdf-table"><thead><tr><th>Type</th><th>Prix unitaire</th><th>Quantité</th><th>Sous-total</th></tr></thead><tbody><tr class="${d.gratuit?'hl':''}"><td>${pole}</td><td>${d.gratuit?'Gratuit':fe(d.prix_unitaire)}</td><td>${d.nb_personnes} personne(s) × ${d.nb_unites||1} ${d.duree_key==='semaine'?'sem.':'j.'}</td><td><strong>${d.gratuit?'Gratuit':fe(d.total)}</strong></td></tr></tbody></table><div class="pdf-total"><div class="pdf-total-left"><div class="ptl">${pole}</div>${d.gratuit?'<div class="ptg">Forfait Ultimate — Gratuité appliquée</div>':''}</div><div class="pdf-total-amount">${d.gratuit?'0 €':fe(d.total)}</div></div>${d.notes?`<div class="pdf-stitle" style="margin-top:20px">Notes</div><div class="pdf-notes-box">${d.notes}</div>`:''}</div><div class="pdf-footer"><span>Créée le ${fd(tod())} · Demande #${String(d.id).padStart(3,'0')}</span></div></div>`;
 }
 
 // Rend un bloc HTML "facture" dans un canvas via html2canvas (réutilisé pour téléchargement ET pour l'hébergement)
