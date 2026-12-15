@@ -2984,8 +2984,9 @@ let promoSnapshots = {};          // promos déjà appliquées à une facture é
 function escHtml(t){ return String(t==null?'':t).replace(/&#(?:0*39|x0*27);|&apos;/gi,"'").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function promoLabel(p){ return p.type==='percent' ? '−'+p.valeur+' %' : '−'+fe(p.valeur); }
 function promoApplicable(p,service,date){return p.actif!==false&&(!p.debut||p.debut<=date)&&(!p.fin||p.fin>=date)&&((p.service||'vehicules')===service||p.service==='les-deux');}
-function promoTotal(base,service,date){const a=PROMOS.filter(p=>promoApplicable(p,service,date));const pct=a.filter(p=>p.type==='percent').reduce((n,p)=>n+Math.round(base*Number(p.valeur))/100,0);const fixed=a.filter(p=>p.type==='amount').reduce((n,p)=>n+Number(p.valeur),0);return Math.max(0,Math.round((base-pct-fixed)*100)/100);}
-function actualiserPromosFacture(){const date=document.getElementById('d-date-debut').value;selectedPromoIds=new Set(PROMOS.filter(p=>promoApplicable(p,'vehicules',date)).map(p=>p.id));renderPromoChecks();calcAllLines();}
+function promoAutomatique(p,service,date){return !!p.debut&&!!p.fin&&promoApplicable(p,service,date);}
+function promoTotal(base,service,date){const a=PROMOS.filter(p=>promoAutomatique(p,service,date));const pct=a.filter(p=>p.type==='percent').reduce((n,p)=>n+Math.round(base*Number(p.valeur))/100,0);const fixed=a.filter(p=>p.type==='amount').reduce((n,p)=>n+Number(p.valeur),0);return Math.max(0,Math.round((base-pct-fixed)*100)/100);}
+function actualiserPromosFacture(){const date=document.getElementById('d-date-debut').value;selectedPromoIds=new Set(PROMOS.filter(p=>promoAutomatique(p,'vehicules',date)).map(p=>p.id));renderPromoChecks();calcAllLines();}
 
 function availablePromos(){
   const list = PROMOS.filter(p => p.actif !== false);
