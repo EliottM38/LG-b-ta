@@ -2827,17 +2827,12 @@ function onMembreChange() {
   if (pfEl) pfEl.value = m.pseudo_forum || '';
   if (nvEl) nvEl.value = m.niveau || '';
   if (ftEl) ftEl.value = m.forfait || '';
-  // Calculer le nb de bus actuellement loués (factures actives)
-  const today = new Date().toISOString().slice(0,10);
-  const busActifs = factures
-    .filter(f => f.membre_id === id && f.statut === 'Accepté' && f.date_fin >= today)
-    .reduce((s, f) => {
-      try {
-        const lignes = f.lignes ? JSON.parse(f.lignes) : null;
-        if (lignes) return s + lignes.reduce((a,l) => a + (l.nb||0), 0);
-      } catch(e) {}
-      return s + (f.nb_vehicules||0);
-    }, 0);
+  // Même règle que sur le site : locations en cours, hors factures refusées.
+  const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const busActifs = factures.filter(f => String(f.membre_id) === String(id) && f.statut !== 'Refusé' && f.date_debut <= today && f.date_fin >= today).reduce((sum,f) => {
+    if(f.nb_vehicules != null && Number.isFinite(Number(f.nb_vehicules)) && Number(f.nb_vehicules)>=0) return sum + Number(f.nb_vehicules);
+    try { const lines=typeof f.lignes==='string'?JSON.parse(f.lignes):f.lignes; return sum+(Array.isArray(lines)?lines.filter(l=>!l.promo).reduce((n,l)=>n+(Number(l.nb)||0),0):0); } catch(e) { return sum; }
+  },0);
   document.getElementById('d-bus-deja').value = busActifs;
   calcAllLines();
 }
