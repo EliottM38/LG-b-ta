@@ -761,8 +761,11 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
 .agenda-actions{display:flex;align-items:flex-start;gap:6px}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.parc-vehicle{margin:12px 0;padding:16px;border:1px solid var(--border-light);border-radius:16px;background:var(--card-bg,var(--bg))}.parc-vehicle-top,.parc-quick{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.parc-vehicle-top{align-items:center;margin-bottom:12px}.parc-vehicle-top span{flex:1;color:var(--text-sec)}.parc-quick label{display:grid;gap:5px;font-size:12px;min-width:130px}.parc-quick input,.parc-quick select{width:100%;min-height:40px}.parc-quick [role=status]{font-size:13px}.keyboard-action:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c9a13b;outline-offset:3px}.skip-admin{position:fixed;top:8px;left:8px;z-index:9999;transform:translateY(-200%);background:#fff;color:#09183c;padding:12px;border-radius:8px}.skip-admin:focus{transform:none}
+</style>
 </head>
-<body>
+<body><a class="skip-admin" href="#page-home">Aller au contenu</a>
 
 <!-- Filtre SVG de réfraction pour l'effet "liquid glass" (barre de nav mobile) -->
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -5123,13 +5126,22 @@ function renderPubManualParc(){
   if(pubActiveModel){
     const group=groups.get(pubActiveModel);if(!group){el.innerHTML=`<button type="button" class="btn" onclick="backPubManualModels()">Retour aux modèles</button>${selectedNote}<p>Aucun véhicule de ce modèle ne correspond aux filtres.</p>`;return;}
     const all=group.rows.every(({v})=>pubSelected.has(v.id));
-    el.innerHTML=`<button type="button" class="btn" onclick="backPubManualModels()">Retour aux modèles</button><h3>${escHtml(group.label)}</h3>${selectedNote}<label><input type="checkbox" ${all?'checked':''} onchange="selectPubVisible(this.checked)"> Sélectionner les ${group.rows.length} véhicules affichés de ce modèle</label>`+group.rows.map(({v,i})=>`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--border-light)"><label><input type="checkbox" ${pubSelected.has(v.id)?'checked':''} onchange="selectPubVehicle(${i},this.checked)"> <b>${escHtml(v.ref)}</b></label><span>${escHtml(v.annee||'Année non renseignée')}</span><span>${escHtml(v.statut)}${v.retour?' · Retour : '+escHtml(v.retour):''} · ${v.publie?'Publié':'Masqué'}</span><button class="btn btn-sm" type="button" onclick="editPubManualVehicle(${i})">Modifier</button><button class="btn btn-sm btn-danger" type="button" onclick="deletePubManualVehicle(${i})">Supprimer</button></div>`).join('');return;
+    el.innerHTML=`<button type="button" class="btn" onclick="backPubManualModels()">Retour aux modèles</button><h3>${escHtml(group.label)}</h3>${selectedNote}<label><input type="checkbox" ${all?'checked':''} onchange="selectPubVisible(this.checked)"> Sélectionner les ${group.rows.length} véhicules affichés de ce modèle</label>`+group.rows.map(({v,i})=>`<article class="parc-vehicle"><div class="parc-vehicle-top"><label><input type="checkbox" data-pub-selection="${i}" ${pubSelected.has(v.id)?'checked':''} onchange="selectPubVehicle(${i},this.checked)"> <b>N° ${escHtml(v.ref)}</b></label><span>${escHtml(v.annee||'Année non renseignée')} · ${v.publie?'Publié':'Masqué'}</span><button class="btn btn-sm" type="button" onclick="editPubManualVehicle(${i})">Fiche complète</button><button class="btn btn-sm btn-danger" type="button" onclick="deletePubManualVehicle(${i})">Supprimer</button></div><div class="parc-quick"><label>Disponibilité<select id="quick-status-${i}">${['Disponible','Réservé','En location','En préparation','Aux ateliers','Indisponible'].map(x=>`<option${v.statut===x?' selected':''}>${x}</option>`).join('')}</select></label><label>État technique (%)<input id="quick-tech-${i}" type="number" min="0" max="100" value="${escHtml(v.etat_tech??'')}"></label><label>État intérieur (%)<input id="quick-int-${i}" type="number" min="0" max="100" value="${escHtml(v.etat_int??'')}"></label><button class="btn btn-primary btn-sm" type="button" onclick="savePubQuick(${i},this)">Enregistrer</button><span id="quick-result-${i}" role="status"></span></div></article>`).join('');return;
   }
   if(!pubVisibleGroups.length){el.innerHTML=selectedNote+'<div class="empty">Aucun modèle ne correspond aux filtres.</div>';return;}
   const pages=Math.ceil(pubVisibleGroups.length/12);pubModelPage=Math.min(pubModelPage,pages-1);const offset=pubModelPage*12;
   el.innerHTML=selectedNote+`<p>${pubVisibleGroups.length} modèle(s)</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">`+pubVisibleGroups.slice(offset,offset+12).map((g,j)=>`<button type="button" class="btn" style="justify-content:space-between;white-space:normal;text-align:left;min-height:58px" onclick="openPubManualModel(${offset+j})">${(()=>{const photo=pubPhotos.find(p=>p.cle==='manuel:'+g.key)||pubPhotos.find(p=>p.cle.startsWith('manuel:'+g.key+':annee:'));return photo?`<img src="${escHtml(pubUrl(photo.storage_path))}" alt="" loading="lazy" style="width:56px;height:42px;object-fit:cover;border-radius:6px;flex:none">`:'';})()}<span style="flex:1">${escHtml(g.label)}</span><span>${g.rows.length}</span></button>`).join('')+`</div>`+(pages>1?`<div style="display:flex;gap:12px;align-items:center;margin-top:12px"><button type="button" class="btn" onclick="changePubModelPage(-1)" ${pubModelPage===0?'disabled':''}>Précédent</button><span>Page ${pubModelPage+1} sur ${pages}</span><button type="button" class="btn" onclick="changePubModelPage(1)" ${pubModelPage===pages-1?'disabled':''}>Suivant</button></div>`:'');
 }
-function selectPubVehicle(i,on){const v=pubManualVehicles[i];if(!v)return;on?pubSelected.add(v.id):pubSelected.delete(v.id);renderPubManualParc();}
+async function savePubQuick(i,button){
+  if(!canManagePublicSite())return toast('Accès non autorisé');
+  const vehicle=pubManualVehicles[i];if(!vehicle)return;
+  const result=document.getElementById('quick-result-'+i),read=id=>document.getElementById(id+'-'+i).value;
+  const parse=value=>value===''?null:Number(value),tech=parse(read('quick-tech')),inside=parse(read('quick-int'));
+  if([tech,inside].some(v=>v!==null&&(!Number.isInteger(v)||v<0||v>100))){result.textContent='Les états doivent être compris entre 0 et 100 %.';return;}
+  const update={statut:read('quick-status'),etat_tech:tech,etat_int:inside};button.disabled=true;result.textContent='Enregistrement…';
+  try{const {data,error}=await sb.from('parc_vehicules').update(update).eq('id',vehicle.id).select('id');if(error)throw error;if(!data?.length)throw Error('Le véhicule n’a pas été modifié. Vérifiez vos droits.');Object.assign(vehicle,update);result.textContent='Enregistré.';}catch(error){result.textContent='Enregistrement impossible : '+error.message;}finally{button.disabled=false;}
+}
+function selectPubVehicle(i,on){const v=pubManualVehicles[i];if(!v)return;on?pubSelected.add(v.id):pubSelected.delete(v.id);renderPubManualParc();document.querySelector(`[data-pub-selection="${i}"]`)?.focus();}
 function selectPubVisible(on){if(!pubActiveModel)return;pubManualVehicles.filter(v=>visiblePubManual(v)&&pubGroupKey(v)===pubActiveModel).forEach(v=>on?pubSelected.add(v.id):pubSelected.delete(v.id));renderPubManualParc();}
 function renderPubOrderTargets(){
   const target=document.getElementById('pub-order-target'),previous=target.value,search=pubNorm(document.getElementById('pub-order-search').value);
@@ -5222,7 +5234,7 @@ function syncPubEquipmentChoices(){
 }
 
 function resetPubManualVehicle(){ clearPubEquipmentChoices(); pubManualEditing = null; document.getElementById('pub-manual-heading').textContent='Ajouter un véhicule'; for(const key of manualFields) document.getElementById('pub-manual-'+key).value = ''; document.getElementById('pub-manual-categorie').value='Standards'; document.getElementById('pub-manual-statut').value='Disponible'; document.getElementById('pub-manual-publie').checked=false; document.getElementById('pub-manual-count').value='1'; document.getElementById('pub-batch-refs').value=''; document.getElementById('pub-batch-controls').style.display=''; updatePubBatchMode(); }
-function editPubManualVehicle(i){ clearPubEquipmentChoices(); const v=pubManualVehicles[i]; if(!v)return; pubManualEditing=v.id; document.getElementById('pub-manual-editor').open=true; document.getElementById('pub-manual-heading').textContent='Modifier le véhicule '+v.ref; document.getElementById('pub-batch-controls').style.display='none'; updatePubBatchMode(); for(const key of manualFields) document.getElementById('pub-manual-'+key).value=v[key] ?? ''; document.getElementById('pub-manual-publie').checked=v.publie; syncPubEquipmentChoices(); document.getElementById('pub-manual-ref').scrollIntoView({behavior:'smooth',block:'center'}); }
+function editPubManualVehicle(i){ clearPubEquipmentChoices(); const v=pubManualVehicles[i]; if(!v)return; pubManualEditing=v.id; document.getElementById('pub-manual-editor').open=true; document.getElementById('pub-manual-heading').textContent='Modifier le véhicule '+v.ref; document.getElementById('pub-batch-controls').style.display='none'; updatePubBatchMode(); for(const key of manualFields) document.getElementById('pub-manual-'+key).value=v[key] ?? ''; document.getElementById('pub-manual-publie').checked=v.publie; syncPubEquipmentChoices(); document.getElementById('pub-manual-ref').focus({preventScroll:true}); document.getElementById('pub-manual-editor').scrollIntoView({behavior:'smooth',block:'start'}); }
 async function savePubManualVehicle(){
   if (!canManagePublicSite()) return toast('Accès non autorisé');
   const v={}; for(const key of manualFields) v[key]=document.getElementById('pub-manual-'+key).value.trim();
@@ -6524,6 +6536,10 @@ if (window._supabaseReady) window._startInit();
   };
   document.head.appendChild(s);
 })();
+</script>
+<script>
+// Les anciennes cartes cliquables restent accessibles sans souris.
+(function(){function enhance(root){if(!root.querySelectorAll)return;root.querySelectorAll('.field').forEach(field=>{const label=field.querySelector('label:not([for])'),control=field.querySelector('input[id],select[id],textarea[id]');if(label&&control)label.htmlFor=control.id;});root.querySelectorAll('div[onclick],article[onclick]').forEach(el=>{if(el.hasAttribute('tabindex'))return;el.tabIndex=0;el.setAttribute('role','button');el.classList.add('keyboard-action');});}document.addEventListener('keydown',e=>{const el=e.target;if(!el.classList?.contains('keyboard-action')||!['Enter',' '].includes(e.key))return;e.preventDefault();el.click();});document.addEventListener('DOMContentLoaded',()=>{enhance(document);new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches?.('div[onclick],article[onclick]')){n.tabIndex=0;n.setAttribute('role','button');n.classList.add('keyboard-action');}enhance(n);}))).observe(document.body,{childList:true,subtree:true});});})();
 </script>
 </body>
 </html>
