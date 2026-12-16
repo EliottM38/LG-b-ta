@@ -5116,7 +5116,7 @@ let pubActiveModel = null, pubModelPage = 0, pubVisibleGroups = [];
 function showAllPubVehicles(){pubActiveModel='*';renderPubManualParc();document.getElementById('pub-manual-list').scrollIntoView({block:'start',behavior:'smooth'});}
 function pubGroupKey(v){return pubCle(v.marque,v.modele);}
 function openPubManualModel(i){const group=pubVisibleGroups[i];if(!group)return;pubActiveModel=group.key;renderPubManualParc();}
-function backPubManualModels(){pubActiveModel=null;renderPubManualParc();}
+function backPubManualModels(){pubActiveModel=null;document.getElementById('pub-manual-search').value='';renderPubManualParc();}
 function changePubModelPage(delta){pubModelPage=Math.max(0,pubModelPage+delta);renderPubManualParc();}
 function renderPubManualParc(){
   const el=document.getElementById('pub-manual-list');
