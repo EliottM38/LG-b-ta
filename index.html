@@ -173,7 +173,7 @@ nav button.active{color:#fff;background:rgba(255,255,255,.09)}
     border-bottom:none;border-right:1px solid rgba(184,146,42,.3);
     transition:width .5s cubic-bezier(.22,1,.36,1),box-shadow .5s cubic-bezier(.22,1,.36,1);
     box-shadow:0 0 0 rgba(0,0,0,0)}
-  nav:hover{width:270px;box-shadow:14px 0 40px rgba(5,10,30,.35)}
+  nav:hover,nav:focus-within{width:270px;box-shadow:14px 0 40px rgba(5,10,30,.35)}
 
   /* Icônes toujours ancrées à la même position -> pas de "saut", juste une révélation en fondu */
   nav .logo{padding:22px 0 22px 21px;border-bottom:1px solid rgba(184,146,42,.2);margin-bottom:6px;
@@ -185,21 +185,21 @@ nav button.active{color:#fff;background:rgba(255,255,255,.09)}
   nav .logo-text,nav .nav-label{
     display:inline-block;opacity:0;max-width:0;margin-left:0;overflow:hidden;white-space:nowrap;
     transition:opacity .32s ease .02s,max-width .5s cubic-bezier(.22,1,.36,1),margin-left .5s cubic-bezier(.22,1,.36,1)}
-  nav:hover .logo-text,nav:hover .nav-label{opacity:1;max-width:190px;margin-left:12px}
+  nav:hover .logo-text,nav:hover .nav-label,nav:focus-within .logo-text,nav:focus-within .nav-label{opacity:1;max-width:190px;margin-left:12px}
   nav .caret{opacity:0;transition:opacity .25s ease,transform .25s ease}
-  nav:hover .caret{opacity:.6}
-  nav:not(:hover) .nav-group .caret{opacity:0}
+  nav:hover .caret,nav:focus-within .caret{opacity:.6}
+  nav:not(:hover):not(:focus-within) .nav-group .caret{opacity:0}
   nav .msg-badge{opacity:0;transform:scale(.5);transition:opacity .25s ease .1s,transform .25s ease .1s}
-  nav:hover .msg-badge{opacity:1;transform:scale(1)}
+  nav:hover .msg-badge,nav:focus-within .msg-badge{opacity:1;transform:scale(1)}
 
   .nav-right{flex-direction:column;align-items:stretch;gap:8px;padding:14px 16px 20px;
     border-top:1px solid rgba(184,146,42,.2);margin-top:6px;
     max-height:0;opacity:0;overflow:hidden;pointer-events:none;
     transition:max-height .5s cubic-bezier(.22,1,.36,1),opacity .3s ease,padding .5s cubic-bezier(.22,1,.36,1)}
-  nav:hover .nav-right{max-height:160px;opacity:1;pointer-events:auto}
+  nav:hover .nav-right,nav:focus-within .nav-right{max-height:160px;opacity:1;pointer-events:auto}
   .nav-user{text-align:center}
 
-  nav:not(:hover) .nav-dropdown{display:none!important}
+  nav:not(:hover):not(:focus-within) .nav-dropdown{display:none!important}
   .page{margin-left:72px!important;max-width:none!important;padding:32px 40px!important;
     transition:margin-left .5s cubic-bezier(.22,1,.36,1)}
   .home-icons{max-width:1080px}
@@ -1344,7 +1344,7 @@ html[data-theme="dark"] .pdf .pdf-footer{background:#f4f6fb!important;color:#6b7
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><select id="pub-manual-status-filter" onchange="renderPubManualParc()" aria-label="Filtrer par disponibilité"><option value="">Toutes les disponibilités</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select><select id="pub-manual-published-filter" onchange="renderPubManualParc()" aria-label="Filtrer par publication"><option value="">Tous les véhicules</option><option value="yes">Publiés</option><option value="no">Masqués</option></select></div>
         <details style="margin:12px 0"><summary>Classer les véhicules sur le site</summary><p>Cochez les véhicules, choisissez leur destination puis enregistrez. Les véhicules d’un même modèle restent regroupés sur le site.</p>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><label>Rechercher la destination <input id="pub-order-search" placeholder="N° de parc, marque ou modèle" oninput="renderPubOrderTargets()"></label><label>Déplacer avant <select id="pub-order-target"><option value="">La fin de la liste</option></select></label><button class="btn" type="button" onclick="movePubSelection()">Déplacer avant</button><button class="btn" type="button" onclick="movePubToEdge(true)">Placer au début</button><button class="btn" type="button" onclick="movePubToEdge(false)">Placer à la fin</button><button class="btn btn-primary" type="button" onclick="savePubOrder()">Enregistrer l’ordre</button><span id="pub-order-result" role="status"></span></div></details>
-        <div id="pub-manual-list"></div><div style="margin:12px 0"><button type="button" class="btn btn-danger" onclick="deletePubSelected()">Supprimer les véhicules cochés</button><span id="pub-delete-result" role="status" style="margin-left:10px"></span></div><details style="margin:16px 0"><summary>Changer la disponibilité des véhicules cochés</summary><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0"><label>Disponibilité<select id="pub-bulk-status"><option value="">Ne pas modifier</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select></label><label>Retour prévu<input id="pub-bulk-return" type="date"></label><label><input id="pub-bulk-clear-return" type="checkbox"> Effacer la date de retour</label><button class="btn btn-primary" type="button" onclick="savePubBulk()">Appliquer aux véhicules cochés</button><span id="pub-bulk-result" role="status"></span></div></details>
+        <div style="display:flex;gap:8px;align-items:center;margin:14px 0"><button type="button" class="btn" onclick="showAllPubVehicles()">Voir tous les véhicules</button><button type="button" class="btn" onclick="backPubManualModels()">Voir par modèle</button></div><div id="pub-manual-list"></div><div style="margin:12px 0"><button type="button" class="btn btn-danger" onclick="deletePubSelected()">Supprimer les véhicules cochés</button><span id="pub-delete-result" role="status" style="margin-left:10px"></span></div><details style="margin:16px 0"><summary>Changer la disponibilité des véhicules cochés</summary><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0"><label>Disponibilité<select id="pub-bulk-status"><option value="">Ne pas modifier</option><option>Disponible</option><option>Réservé</option><option>En location</option><option>En préparation</option><option>Aux ateliers</option><option>Indisponible</option></select></label><label>Retour prévu<input id="pub-bulk-return" type="date"></label><label><input id="pub-bulk-clear-return" type="checkbox"> Effacer la date de retour</label><button class="btn btn-primary" type="button" onclick="savePubBulk()">Appliquer aux véhicules cochés</button><span id="pub-bulk-result" role="status"></span></div></details>
         <details id="pub-manual-editor"><summary id="pub-manual-heading">Ajouter un véhicule</summary><p>Renseignez le modèle et les caractéristiques communes. Pour changer seulement la disponibilité, cochez les véhicules dans la liste ci-dessus.</p>
           <div id="pub-batch-controls" style="margin-top:14px"><div class="field"><label for="pub-manual-count">Nombre de véhicules</label><input id="pub-manual-count" type="number" min="1" max="100" value="1" oninput="updatePubBatchMode()"></div><p style="font-size:13px;color:var(--text-sec)">Les caractéristiques s’appliquent à toute la série. Pour une autre année, ajoutez une nouvelle série avec cette année.</p><div class="field" id="pub-batch-refs-wrap" style="display:none"><label for="pub-batch-refs">Numéros de parc : un par ligne *</label><textarea id="pub-batch-refs" style="width:100%;resize:vertical" rows="6" placeholder="1001&#10;1002&#10;1003"></textarea><small id="pub-batch-hint" aria-live="polite"></small></div></div>
           <div class="pdf-stitle" style="margin-top:18px">Identifier le véhicule</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">            <div class="field" id="pub-single-ref-wrap"><label>N° de parc *</label><input id="pub-manual-ref" maxlength="80"></div>
@@ -5113,6 +5113,7 @@ function pubManualResult(message, ok){ const el = document.getElementById('pub-m
 const manualFields = ['ref','marque','modele','categorie','statut','retour','moteur','annee','places','portes','clim','accessibilite','options','conso','etat_tech','etat_int'];
 const pubSelected = new Set();
 let pubActiveModel = null, pubModelPage = 0, pubVisibleGroups = [];
+function showAllPubVehicles(){pubActiveModel='*';renderPubManualParc();document.getElementById('pub-manual-list').scrollIntoView({block:'start',behavior:'smooth'});}
 function pubGroupKey(v){return pubCle(v.marque,v.modele);}
 function openPubManualModel(i){const group=pubVisibleGroups[i];if(!group)return;pubActiveModel=group.key;renderPubManualParc();}
 function backPubManualModels(){pubActiveModel=null;renderPubManualParc();}
@@ -5123,10 +5124,11 @@ function renderPubManualParc(){
   renderPubOrderTargets();
   const groups=new Map();for(const row of rows){const key=pubGroupKey(row.v);if(!groups.has(key))groups.set(key,{key,label:(row.v.marque+' '+row.v.modele).trim(),rows:[]});groups.get(key).rows.push(row);}pubVisibleGroups=[...groups.values()];
   const selectedNote=`<p role="status">${pubSelected.size} véhicule(s) sélectionné(s)${pubSelected.size?' — la sélection est conservée entre les modèles.':''}</p>`;
-  if(pubActiveModel){
-    const group=groups.get(pubActiveModel);if(!group){el.innerHTML=`<button type="button" class="btn" onclick="backPubManualModels()">Retour aux modèles</button>${selectedNote}<p>Aucun véhicule de ce modèle ne correspond aux filtres.</p>`;return;}
+  const searching=!!document.getElementById('pub-manual-search').value.trim();
+  if(pubActiveModel||searching){
+    const group=searching||pubActiveModel==='*'?{label:searching?'Résultats de la recherche':'Tous les véhicules',rows}:groups.get(pubActiveModel);if(!group){el.innerHTML=`<button type="button" class="btn" onclick="backPubManualModels()">Retour aux modèles</button>${selectedNote}<p>Aucun véhicule de ce modèle ne correspond aux filtres.</p>`;return;}
     const all=group.rows.every(({v})=>pubSelected.has(v.id));
-    el.innerHTML=`<button type="button" class="btn" onclick="backPubManualModels()">Retour aux modèles</button><h3>${escHtml(group.label)}</h3>${selectedNote}<label><input type="checkbox" ${all?'checked':''} onchange="selectPubVisible(this.checked)"> Sélectionner les ${group.rows.length} véhicules affichés de ce modèle</label>`+group.rows.map(({v,i})=>`<article class="parc-vehicle"><div class="parc-vehicle-top"><label><input type="checkbox" data-pub-selection="${i}" ${pubSelected.has(v.id)?'checked':''} onchange="selectPubVehicle(${i},this.checked)"> <b>N° ${escHtml(v.ref)}</b></label><span>${escHtml(v.annee||'Année non renseignée')} · ${v.publie?'Publié':'Masqué'}</span><button class="btn btn-sm" type="button" onclick="editPubManualVehicle(${i})">Fiche complète</button><button class="btn btn-sm btn-danger" type="button" onclick="deletePubManualVehicle(${i})">Supprimer</button></div><div class="parc-quick"><label>Disponibilité<select id="quick-status-${i}">${['Disponible','Réservé','En location','En préparation','Aux ateliers','Indisponible'].map(x=>`<option${v.statut===x?' selected':''}>${x}</option>`).join('')}</select></label><label>État technique (%)<input id="quick-tech-${i}" type="number" min="0" max="100" value="${escHtml(v.etat_tech??'')}"></label><label>État intérieur (%)<input id="quick-int-${i}" type="number" min="0" max="100" value="${escHtml(v.etat_int??'')}"></label><button class="btn btn-primary btn-sm" type="button" onclick="savePubQuick(${i},this)">Enregistrer</button><span id="quick-result-${i}" role="status"></span></div></article>`).join('');return;
+    el.innerHTML=`<button type="button" class="btn" onclick="backPubManualModels()">Retour aux modèles</button><h3>${escHtml(group.label)}</h3>${selectedNote}<label><input type="checkbox" ${all?'checked':''} onchange="selectPubVisible(this.checked)"> Sélectionner les ${group.rows.length} véhicules affichés</label>`+group.rows.map(({v,i})=>`<article class="parc-vehicle"><div class="parc-vehicle-top"><label><input type="checkbox" data-pub-selection="${i}" ${pubSelected.has(v.id)?'checked':''} onchange="selectPubVehicle(${i},this.checked)"> <b>N° ${escHtml(v.ref)}</b></label><span>${escHtml(v.annee||'Année non renseignée')} · ${v.publie?'Publié':'Masqué'}</span><button class="btn btn-sm" type="button" onclick="editPubManualVehicle(${i})">Fiche complète</button><button class="btn btn-sm btn-danger" type="button" onclick="deletePubManualVehicle(${i})">Supprimer</button></div><div class="parc-quick"><label>Disponibilité<select id="quick-status-${i}">${['Disponible','Réservé','En location','En préparation','Aux ateliers','Indisponible'].map(x=>`<option${v.statut===x?' selected':''}>${x}</option>`).join('')}</select></label><label>État technique (%)<input id="quick-tech-${i}" type="number" min="0" max="100" value="${escHtml(v.etat_tech??'')}"></label><label>État intérieur (%)<input id="quick-int-${i}" type="number" min="0" max="100" value="${escHtml(v.etat_int??'')}"></label><button class="btn btn-primary btn-sm" type="button" onclick="savePubQuick(${i},this)">Enregistrer</button><span id="quick-result-${i}" role="status"></span></div></article>`).join('');return;
   }
   if(!pubVisibleGroups.length){el.innerHTML=selectedNote+'<div class="empty">Aucun modèle ne correspond aux filtres.</div>';return;}
   const pages=Math.ceil(pubVisibleGroups.length/12);pubModelPage=Math.min(pubModelPage,pages-1);const offset=pubModelPage*12;
@@ -5142,7 +5144,7 @@ async function savePubQuick(i,button){
   try{const {data,error}=await sb.from('parc_vehicules').update(update).eq('id',vehicle.id).select('id');if(error)throw error;if(!data?.length)throw Error('Le véhicule n’a pas été modifié. Vérifiez vos droits.');Object.assign(vehicle,update);result.textContent='Enregistré.';}catch(error){result.textContent='Enregistrement impossible : '+error.message;}finally{button.disabled=false;}
 }
 function selectPubVehicle(i,on){const v=pubManualVehicles[i];if(!v)return;on?pubSelected.add(v.id):pubSelected.delete(v.id);renderPubManualParc();document.querySelector(`[data-pub-selection="${i}"]`)?.focus();}
-function selectPubVisible(on){if(!pubActiveModel)return;pubManualVehicles.filter(v=>visiblePubManual(v)&&pubGroupKey(v)===pubActiveModel).forEach(v=>on?pubSelected.add(v.id):pubSelected.delete(v.id));renderPubManualParc();}
+function selectPubVisible(on){if(!pubActiveModel&&!document.getElementById('pub-manual-search').value.trim())return;pubManualVehicles.filter(v=>visiblePubManual(v)&&(pubActiveModel==='*'||document.getElementById('pub-manual-search').value.trim()||pubGroupKey(v)===pubActiveModel)).forEach(v=>on?pubSelected.add(v.id):pubSelected.delete(v.id));renderPubManualParc();}
 function renderPubOrderTargets(){
   const target=document.getElementById('pub-order-target'),previous=target.value,search=pubNorm(document.getElementById('pub-order-search').value);
   const matches=pubManualVehicles.filter(v=>!pubSelected.has(v.id)&&(!search||pubNorm([v.ref,v.marque,v.modele].join(' ')).includes(search)));
